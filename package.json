@@ -1,0 +1,11 @@
+{
+  "name": "morning-facts",
+  "private": true,
+  "type": "module",
+  "description": "Утренние факты — статический PWA. Зависимостей нет; package.json только для запуска тестов.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "validate": "python3 -I scripts/validate_facts.py",
+    "smoke": "node tests/smoke.mjs"
+  }
+}

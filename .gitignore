@@ -1,0 +1,8 @@
+# Исходные материалы и промежуточные данные — только локально
+sources/
+data/fragments/
+data/issues.json
+docs/issues.md
+.claude/
+.DS_Store
+node_modules/

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Утренние факты</title>
+  <meta name="description" content="10 новых фактов из лекций каждое утро и интервальное повторение">
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#16181d" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand"><span class="sun" aria-hidden="true"></span>Утренние факты</h1>
+    <div class="date" id="today-label"></div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="screen-today" class="screen" aria-labelledby="tab-today"></section>
+    <section id="screen-progress" class="screen" aria-labelledby="tab-progress" hidden></section>
+    <section id="screen-topics" class="screen" aria-labelledby="tab-topics" hidden></section>
+    <section id="screen-settings" class="screen" aria-labelledby="tab-settings" hidden></section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="Разделы">
+    <button role="tab" id="tab-today" data-screen="today" aria-selected="true"><span class="ico" aria-hidden="true">☀</span>Сегодня</button>
+    <button role="tab" id="tab-progress" data-screen="progress" aria-selected="false"><span class="ico" aria-hidden="true">◔</span>Прогресс</button>
+    <button role="tab" id="tab-topics" data-screen="topics" aria-selected="false"><span class="ico" aria-hidden="true">☰</span>Темы</button>
+    <button role="tab" id="tab-settings" data-screen="settings" aria-selected="false"><span class="ico" aria-hidden="true">⚙</span>Настройки</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="claude-dialog" class="sheet" aria-labelledby="claude-title">
+    <form method="dialog">
+      <h2 id="claude-title">Разобрать в Claude</h2>
+      <p class="muted" id="claude-fact-preview"></p>
+      <div class="sheet-actions">
+        <button class="btn primary" value="text" data-mode="text">Текстом<small>подробно, с примером и 3 вопросами</small></button>
+        <button class="btn" value="voice" data-mode="voice">Голосом<small>за минуту без формул, вопросы по одному</small></button>
+        <button class="btn ghost" value="cancel">Отмена</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript><p class="noscript">Для работы приложения нужен JavaScript.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
