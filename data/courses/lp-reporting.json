@@ -1,0 +1,242 @@
+{
+  "topics": [
+    {
+      "id": "ef-lp-metrics",
+      "title": "Метрики доходности: TVPI, DPI, RVPI, IRR",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/lp-reporting-dd-glossary.md",
+      "facts": [
+        {
+          "id": "ef-lp-metrics-01",
+          "kind": "formula",
+          "fact": "DPI = распределения LP / взносы (recallable-распределения входят в числитель). Показывает, какая часть вложенного уже возвращена.",
+          "question": "Как считается DPI?",
+          "source": "ILPA PE Glossary, «DPI»"
+        },
+        {
+          "id": "ef-lp-metrics-02",
+          "kind": "formula",
+          "fact": "RVPI = остаточная стоимость / взносы.",
+          "question": "Как считается RVPI?",
+          "source": "ILPA PE Glossary, «RVPI»"
+        },
+        {
+          "id": "ef-lp-metrics-03",
+          "kind": "formula",
+          "fact": "TVPI = (остаточная стоимость + распределения) / взносы = DPI + RVPI.",
+          "question": "Как TVPI связан с DPI и RVPI?",
+          "source": "ILPA PE Glossary, «TVPI»"
+        },
+        {
+          "id": "ef-lp-metrics-04",
+          "kind": "formula",
+          "fact": "PICC = взносы / обязательства; DCC = распределения / обязательства.",
+          "question": "Как считаются PICC и DCC?",
+          "source": "ILPA PE Glossary, «PICC», «DCC»"
+        },
+        {
+          "id": "ef-lp-metrics-05",
+          "kind": "definition",
+          "fact": "IRR — ставка, при которой NPV потоков равен нулю. Gross IRR считается до fee и carry; Net IRR — денежно-взвешенный после fee и carry; Pooled IRR — IRR суммарного потока портфеля.",
+          "question": "Чем различаются Gross, Net и Pooled IRR?",
+          "source": "ILPA PE Glossary, «IRR»"
+        },
+        {
+          "id": "ef-lp-metrics-06",
+          "kind": "definition",
+          "fact": "J-curve — начальная отрицательная доходность фонда из-за fee и затрат, затем рост с реализациями.",
+          "question": "Что такое J-curve?",
+          "source": "ILPA PE Glossary, «J-Curve Effect»"
+        },
+        {
+          "id": "ef-lp-metrics-07",
+          "kind": "definition",
+          "fact": "Vintage year — год создания или первого capital call фонда, используется для сравнения фондов; сравнение идёт и по верхнему и нижнему квартилю.",
+          "question": "Что такое vintage year и зачем он нужен?",
+          "source": "ILPA PE Glossary, «Vintage Year»"
+        },
+        {
+          "id": "ef-lp-metrics-08",
+          "kind": "definition",
+          "fact": "Pay to play — условие, при котором неучастие инвестора в down round ведёт к конвертации его бумаг в обыкновенные акции.",
+          "question": "Что такое pay to play?",
+          "source": "ILPA PE Glossary, «Pay to Play»"
+        },
+        {
+          "id": "ef-lp-metrics-09",
+          "kind": "definition",
+          "fact": "Burn out / cram down — экстраординарное размытие доли инвесторов; также в глоссарии определены full ratchet и broad-based / narrow-based weighted average.",
+          "question": "Что в глоссарии ILPA описывает экстраординарное размытие?",
+          "source": "ILPA PE Glossary, «Cram Down»"
+        },
+        {
+          "id": "ef-lp-metrics-10",
+          "kind": "data",
+          "fact": "Accredited investor по Reg D Rule 501 — чистые активы ≥1 млн долл. или доход ≥200 тыс. (≥300 тыс. для пар) долл..",
+          "question": "Каков критерий accredited investor по Reg D Rule 501?",
+          "source": "ILPA PE Glossary, «Accredited Investor»"
+        },
+        {
+          "id": "ef-lp-metrics-11",
+          "kind": "rule",
+          "fact": "Сравнивая фонды по доходности, используют TVPI/DPI/RVPI и net IRR по vintage и квартилям; оговорка — Gross IRR завышает, IRR чувствителен к subscription line.",
+          "question": "Как корректно сравнивать фонды по доходности?",
+          "source": "ILPA PE Glossary; DDQ 2.0, p.29–30"
+        },
+        {
+          "id": "ef-lp-metrics-12",
+          "kind": "rule",
+          "fact": "Объяснить отрицательную доходность молодого фонда можно J-curve.",
+          "question": "Чем объясняется отрицательная доходность молодого фонда?",
+          "source": "ILPA PE Glossary, «J-Curve Effect»"
+        }
+      ]
+    },
+    {
+      "id": "ef-lp-template",
+      "title": "ILPA Reporting Template 2.0",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/lp-reporting-dd-glossary.md",
+      "facts": [
+        {
+          "id": "ef-lp-template-01",
+          "kind": "mechanics",
+          "fact": "ILPA Reporting Template 2.0 — квартальный отчёт о комиссиях, расходах и carry: колонки — доля LP, весь фонд (включая GP), доля GP; периоды QTD, YTD, ITD.",
+          "question": "Какие колонки и периоды в Reporting Template 2.0?",
+          "source": "ILPA Reporting Template 2.0, лист Reporting Template"
+        },
+        {
+          "id": "ef-lp-template-02",
+          "kind": "mechanics",
+          "fact": "A.1 NAV reconciliation: начальный NAV (net of carry) + взносы − распределения − offering/placement fees ± трансферы − management fee − расходы адвайзеру и связанным лицам − внешние расходы партнёрства + инвестиционный доход ± реализованные и нереализованные прибыли = конечный NAV.",
+          "question": "Из чего складывается NAV reconciliation A.1?",
+          "source": "ILPA Reporting Template 2.0, A.1"
+        },
+        {
+          "id": "ef-lp-template-03",
+          "kind": "mechanics",
+          "fact": "Management fee в шаблоне: gross − rebate − waivers − offsets = net. Внешние расходы партнёрства включают subscription facility fees и interest.",
+          "question": "Как в шаблоне получается net management fee?",
+          "source": "ILPA Reporting Template 2.0, A.1"
+        },
+        {
+          "id": "ef-lp-template-04",
+          "kind": "definition",
+          "fact": "Категории offset: advisory, broken deal, transaction, directors, monitoring, capital markets, arrangement, origination, organization, placement; ведётся roll-forward неприменённых offset.",
+          "question": "Какие категории offset выделяет шаблон?",
+          "source": "ILPA Reporting Template 2.0, A.1"
+        },
+        {
+          "id": "ef-lp-template-05",
+          "kind": "mechanics",
+          "fact": "Блок Carried interest: accrued (нереализованный), earned (реализованный), в escrow, paid, returned clawback и конечный баланс; NAV показывается gross of carry.",
+          "question": "Какие позиции отражает блок Carried interest?",
+          "source": "ILPA Reporting Template 2.0, A.1"
+        },
+        {
+          "id": "ef-lp-template-06",
+          "kind": "formula",
+          "fact": "A.2 Commitment reconciliation: обязательство → начальный unfunded − взносы + recallable distributions − expired → конечный unfunded.",
+          "question": "Как сверяются невыбранные обязательства?",
+          "source": "ILPA Reporting Template 2.0, A.2"
+        },
+        {
+          "id": "ef-lp-template-07",
+          "kind": "mechanics",
+          "fact": "Раздел B показывает fees, полученные адвайзером от портфельных компаний (advisory, transaction, directors, monitoring) и возмещения T&E. Лист Fund of Funds — fee, расходы и carry дочерних фондов; лист Definitions — 108 строк.",
+          "question": "Что отражает раздел B шаблона?",
+          "source": "ILPA Reporting Template 2.0, B, Fund of Funds, Definitions"
+        },
+        {
+          "id": "ef-lp-template-08",
+          "kind": "rule",
+          "fact": "Чтобы проверить, сколько LP платит GP, используют Reporting Template (gross fee → offsets → net, расходы, carry); оговорка — сверять offset с LPA.",
+          "question": "Как проверить реальные платежи LP управляющему?",
+          "source": "ILPA Reporting Template 2.0, A.1; ILPA Model LPA Term Sheets (WOF/DBD), §3"
+        },
+        {
+          "id": "ef-lp-template-09",
+          "kind": "rule",
+          "fact": "Сверять невыбранные обязательства по A.2, учитывая recallable distributions.",
+          "question": "Что учесть при сверке невыбранных обязательств?",
+          "source": "ILPA Reporting Template 2.0, A.2"
+        }
+      ]
+    },
+    {
+      "id": "ef-lp-ddq",
+      "title": "ILPA DDQ 2.0",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/lp-reporting-dd-glossary.md",
+      "facts": [
+        {
+          "id": "ef-lp-ddq-01",
+          "kind": "definition",
+          "fact": "ILPA DDQ 2.0 — стандартная анкета due diligence GP; заменяет разрозненные анкеты LP, не обязательна; обновление DDQ 1.2 (2018); ESG-раздел поддержан PRI.",
+          "question": "Для чего служит ILPA DDQ 2.0?",
+          "source": "ILPA DDQ 2.0, p.3"
+        },
+        {
+          "id": "ef-lp-ddq-02",
+          "kind": "definition",
+          "fact": "DDQ 2.0 содержит 20 разделов: фирма, фонд, преемственность, стратегия, соинвестиции, GP-led secondaries, кредитные линии, инвестпроцесс, команда, alignment, рынок, условия фонда, governance, track record, учёт и оценка, отчётность, legal, data security, ESG, DEI; приложения — p.46–58.",
+          "question": "Сколько разделов в DDQ 2.0 и что они охватывают?",
+          "source": "ILPA DDQ 2.0, p.3, p.46–58"
+        },
+        {
+          "id": "ef-lp-ddq-03",
+          "kind": "mechanics",
+          "fact": "Вопросы по GP-led secondaries и continuation funds: конфликты, информирование LPAC, status quo option, ценообразование и отбор покупателей (6.1–6.11).",
+          "question": "Что DDQ спрашивает про GP-led secondaries?",
+          "source": "ILPA DDQ 2.0, p.17–18"
+        },
+        {
+          "id": "ef-lp-ddq-04",
+          "kind": "mechanics",
+          "fact": "Вопросы по кредитным линиям: использование subscription line и право LP на opt-out (7.3, 7.13).",
+          "question": "Что DDQ спрашивает про кредитные линии?",
+          "source": "ILPA DDQ 2.0, p.19–20"
+        },
+        {
+          "id": "ef-lp-ddq-05",
+          "kind": "mechanics",
+          "fact": "Alignment: распределение и вестинг carry, финансирование GP commitment (заём, management fee waiver), прошлые clawback (10.1–10.16).",
+          "question": "Какие вопросы DDQ касаются alignment?",
+          "source": "ILPA DDQ 2.0, p.23"
+        },
+        {
+          "id": "ef-lp-ddq-06",
+          "kind": "mechanics",
+          "fact": "Раздел условий фонда: выбор LP между вариантами fee/carry, side letters, in-specie, opt-out, дата расчёта pref, методология водопада с примером, carry на прибыль net of fees, clawback gross/net налогов, joint/several, fee basis, deemed contribution, орграсходы с капом (12.1–12.23).",
+          "question": "Что DDQ выясняет про условия фонда?",
+          "source": "ILPA DDQ 2.0, p.25–27"
+        },
+        {
+          "id": "ef-lp-ddq-07",
+          "kind": "mechanics",
+          "fact": "Track record: DDQ просит 3–5 сделок с TVPI ниже 1,0x, бенчмарки и IPO-выходы (14.1–14.7).",
+          "question": "Какие сделки просит показать DDQ в track record?",
+          "source": "ILPA DDQ 2.0, p.29–30"
+        },
+        {
+          "id": "ef-lp-ddq-08",
+          "kind": "mechanics",
+          "fact": "Отчётность в DDQ: соответствие ILPA Reporting Best Practices и предоставление Reporting Template всем LP (16.5–16.8). Кибербезопасность — p.36, ESG и климат — p.38–41, DEI — p.42–43.",
+          "question": "Что DDQ требует по отчётности?",
+          "source": "ILPA DDQ 2.0, p.33–34, p.36, p.38–43"
+        },
+        {
+          "id": "ef-lp-ddq-09",
+          "kind": "rule",
+          "fact": "Due diligence нового GP проводят по DDQ 2.0 (20 разделов + приложения-документы); оговорка — добавлять свои вопросы поверх стандарта.",
+          "question": "Как проводить due diligence нового GP?",
+          "source": "ILPA DDQ 2.0, p.3, p.46–48"
+        },
+        {
+          "id": "ef-lp-ddq-10",
+          "kind": "rule",
+          "fact": "Если GP предлагает continuation fund, задают вопросы 6.1–6.11: конфликт, LPAC, status quo option.",
+          "question": "Какие вопросы задать про continuation fund?",
+          "source": "ILPA DDQ 2.0, p.17–18"
+        }
+      ]
+    }
+  ]
+}

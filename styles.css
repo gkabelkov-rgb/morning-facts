@@ -81,8 +81,7 @@ main { max-width: 720px; margin: 0 auto; padding: 14px 14px 24px; outline: none;
 .card.read { opacity: .78; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: .78rem; color: var(--muted); margin-bottom: 8px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; background: var(--surface-2); font-weight: 600; }
-.chip.courses { color: var(--track-c); }
-.chip.econ-finance { color: var(--track-e); }
+.chip { color: var(--tc, var(--accent)); }
 .fact { font-family: var(--serif); font-size: 1.12rem; line-height: 1.55; margin: 4px 0 10px; overflow-wrap: anywhere; }
 .fact sub, .fact sup { font-size: .72em; line-height: 0; }
 .question { font-size: .9rem; color: var(--muted); margin: 0 0 8px; }
@@ -118,8 +117,7 @@ main { max-width: 720px; margin: 0 auto; padding: 14px 14px 24px; outline: none;
 .review .grade .btn { min-height: 54px; font-size: 1.02rem; }
 .progressbar { height: 8px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
 .progressbar > span { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
-.progressbar.c > span { background: var(--track-c); }
-.progressbar.e > span { background: var(--track-e); }
+.progressbar[data-track] > span { background: var(--tc, var(--accent)); }
 
 /* Прогресс */
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
@@ -178,3 +176,21 @@ dialog.sheet h2 { margin: 0 0 6px; font-family: var(--serif); }
 @media (prefers-reduced-motion: no-preference) { .card, .toast { animation: rise .18s ease-out; } }
 @keyframes rise { from { transform: translateY(4px); } to { transform: none; } }
 .toast { animation-name: none; }
+
+/* Замечания к фактам */
+.btn.flag { background: transparent; color: var(--muted); border-color: var(--line); font-weight: 500; }
+.btn.flag.on { color: var(--bad); border-color: var(--bad-soft); background: var(--bad-soft); }
+.fb-note { font-size: .8rem; color: var(--bad); margin: -4px 0 10px; }
+.card.hidden-fact .fact, .card.hidden-fact .question { opacity: .55; }
+.fb-reasons { display: grid; gap: 6px; margin: 12px 0; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font-size: .95rem; }
+.check input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--accent); flex: none; }
+.check:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.check.hide-opt { border-style: dashed; }
+textarea.fb-comment { width: 100%; min-height: 72px; font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); resize: vertical; }
+.fb-list { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; max-height: 320px; overflow: auto; }
+.fb-list li { border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+.linklike { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; font-size: .92rem; text-align: left; cursor: pointer; text-decoration: underline; }
+dialog.sheet form { max-height: calc(100dvh - 40px); overflow: auto; }
+.sheet-actions.row { grid-template-columns: 1fr 1fr; }
+.sheet-actions.row .btn { min-height: 48px; }

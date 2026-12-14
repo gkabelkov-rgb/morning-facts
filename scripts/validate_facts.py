@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Валидатор data/facts.json и data/topics.json.
+"""Валидатор программы: data/config.json и файлы курсов data/courses/*.json.
 
-Проверяет: обязательные поля, уникальные id, непрерывный order (1..N в каждом треке), непустой source,
-допустимые track, порядок курсов в треке courses, непрерывность тем, согласованность с topics.json,
-кавычки «ёлочкой» (нет прямых "), отсутствие LaTeX. Предупреждения: длина и число предложений.
+Ошибки (сайт не публикуется, пока они есть):
+  - конфиг: треки с уникальными id, у курса есть файл, пропорции ссылаются на существующие треки,
+    defaultSplit есть среди пропорций, причины замечаний с уникальными id;
+  - файл курса читается как JSON и в нём есть topics;
+  - тема: id (латиница, цифры, дефис) и title; id тем уникальны во всей программе;
+  - факт: id, fact, question, source непустые; id фактов уникальны во всей программе;
+  - кавычки «ёлочкой» (нет прямых "), нет LaTeX ($, \\frac);
+  - файл курса, которого нет в конфиге (лежит в data/courses, но не подключён).
+Предупреждения: тема без фактов, источник без страницы/раздела, факт длиннее 520 знаков или больше 3 предложений.
 
 Использование: python3 -I scripts/validate_facts.py [--strict]
 Код выхода 1 при ошибках (с --strict — и при предупреждениях).
@@ -14,14 +20,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REQUIRED = ["id", "track", "course", "topic", "order", "fact", "question", "source"]
-TRACKS = ["courses", "econ-finance"]
-COURSE_ORDER = {
-    "courses": ["ТВ", "Матстатистика", "Эконометрика-1", "Эконометрика-2", "Статьи", "ML", "Experimetrics"],
-    "econ-finance": ["Макроэкономика", "Микроэкономика II", "Финансовые рынки", "Инфраструктура финрынка",
-                     "Привлечение капитала", "Term sheets", "Венчурные фонды", "LP-отчётность",
-                     "Регулирование (SEC)", "Рынок M&A и CVC"],
-}
+ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 
 def sentences(text):
@@ -29,89 +28,160 @@ def sentences(text):
     return len(re.findall(r"[.!?…](?:\s+|$)(?=[A-ZА-ЯЁ«(]|$)", t.strip())) or 1
 
 
+def nonempty(v):
+    return isinstance(v, str) and v.strip() != ""
+
+
+def load_json(path, errors, label):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        errors.append(f"{label}: файл не найден")
+    except json.JSONDecodeError as e:
+        errors.append(f"{label}: не JSON — строка {e.lineno}, столбец {e.colno}: {e.msg}")
+    return None
+
+
 def main():
     strict = "--strict" in sys.argv
     errors, warns = [], []
-    with open(os.path.join(ROOT, "data", "facts.json"), encoding="utf-8") as f:
-        facts = json.load(f)
-    with open(os.path.join(ROOT, "data", "topics.json"), encoding="utf-8") as f:
-        topics = json.load(f)
-    topic_by_id = {t["id"]: t for t in topics}
-    if len(topic_by_id) != len(topics):
-        errors.append("topics.json: повторяются id тем")
+    cfg = load_json(os.path.join(ROOT, "data", "config.json"), errors, "data/config.json")
+    if not isinstance(cfg, dict):
+        report(errors, warns, {}, 0, strict)
+        return
 
-    ids = set()
-    by_track = {t: [] for t in TRACKS}
-    for i, fc in enumerate(facts):
-        where = f"#{i} {fc.get('id')}"
-        for k in REQUIRED:
-            v = fc.get(k)
-            if v is None or (isinstance(v, str) and not v.strip()):
-                errors.append(f"{where}: пустое обязательное поле {k}")
-        if fc.get("id") in ids:
-            errors.append(f"{where}: id не уникален")
-        ids.add(fc.get("id"))
-        if fc.get("track") not in TRACKS:
-            errors.append(f"{where}: неизвестный track {fc.get('track')!r}")
+    tracks = cfg.get("tracks")
+    if not isinstance(tracks, list) or not tracks:
+        errors.append("config: нет списка tracks")
+        tracks = []
+    track_ids, used_files = [], set()
+    for i, tr in enumerate(tracks):
+        tid = tr.get("id") if isinstance(tr, dict) else None
+        if not nonempty(tid) or not ID_RE.match(tid):
+            errors.append(f"config: трек #{i + 1} без корректного id")
             continue
-        if not isinstance(fc.get("order"), int):
-            errors.append(f"{where}: order не целое")
-            continue
-        by_track[fc["track"]].append(fc)
-        for field in ("fact", "question", "source", "topic"):
-            val = str(fc.get(field, ""))
-            if '"' in val:
-                errors.append(f"{where}: прямые кавычки в {field}")
-            if "$" in val or "\\frac" in val:
-                errors.append(f"{where}: LaTeX в {field}")
-        if not re.search(r"(p\.|s\.|§|стр|раздел|№|ст\.|разд|гл\.|сноска|Glossary|«|\d)", fc.get("source", "")):
-            warns.append(f"{where}: source без страницы/раздела: {fc.get('source')!r}")
-        if len(fc.get("fact", "")) > 520:
-            warns.append(f"{where}: факт длиннее 520 знаков")
-        if sentences(fc.get("fact", "")) > 3:
-            warns.append(f"{where}: больше 3 предложений?")
-        tid = fc.get("topicId")
-        if tid not in topic_by_id:
-            errors.append(f"{where}: topicId {tid!r} нет в topics.json")
-        elif topic_by_id[tid]["title"] != fc["topic"] or topic_by_id[tid]["course"] != fc["course"]:
-            errors.append(f"{where}: topic/course не совпадают с topics.json")
+        if tid in track_ids:
+            errors.append(f"config: трек {tid} повторяется")
+        track_ids.append(tid)
+        if not nonempty(tr.get("name")):
+            errors.append(f"config: у трека {tid} нет name")
+        for k in ("color", "colorDark"):
+            if tr.get(k) and not re.match(r"^#[0-9a-fA-F]{3,8}$", tr[k]):
+                errors.append(f"config: у трека {tid} {k} не в формате #rrggbb")
+        course_ids = set()
+        for c in tr.get("courses") or []:
+            if not isinstance(c, dict) or not nonempty(c.get("id")) or not nonempty(c.get("file")):
+                errors.append(f"config: в треке {tid} курс без id или file")
+                continue
+            if c["id"] in course_ids:
+                errors.append(f"config: курс {c['id']} повторяется в треке {tid}")
+            course_ids.add(c["id"])
+            if c["file"] in used_files:
+                errors.append(f"config: файл {c['file']} подключён дважды")
+            used_files.add(c["file"])
+            if not nonempty(c.get("title")):
+                errors.append(f"config: у курса {c['id']} нет title")
 
-    for track, lst in by_track.items():
-        orders = sorted(x["order"] for x in lst)
-        if orders != list(range(1, len(lst) + 1)):
-            errors.append(f"{track}: order не непрерывный 1..{len(lst)}")
-        lst.sort(key=lambda x: x["order"])
-        # курсы в нужном порядке
-        seq = []
-        for x in lst:
-            if not seq or seq[-1] != x["course"]:
-                seq.append(x["course"])
-        if len(seq) != len(set(seq)):
-            errors.append(f"{track}: курс встречается несколькими кусками: {seq}")
-        expected = [c for c in COURSE_ORDER[track] if c in seq]
-        unknown = [c for c in seq if c not in COURSE_ORDER[track]]
+    splits = cfg.get("splits") or []
+    split_ids = []
+    for s in splits:
+        if not isinstance(s, dict) or not nonempty(s.get("id")) or not isinstance(s.get("weights"), dict):
+            errors.append("config: пропорция без id или weights")
+            continue
+        split_ids.append(s["id"])
+        unknown = [k for k in s["weights"] if k not in track_ids]
         if unknown:
-            errors.append(f"{track}: неизвестные курсы {unknown}")
-        elif seq != expected:
-            errors.append(f"{track}: порядок курсов {seq}, ожидался {expected}")
-        # темы непрерывны
-        seen, prev = set(), None
-        for x in lst:
-            if x["topicId"] != prev:
-                if x["topicId"] in seen:
-                    errors.append(f"{track}: тема {x['topicId']} разорвана")
-                seen.add(x["topicId"])
-                prev = x["topicId"]
+            errors.append(f"config: пропорция {s['id']} ссылается на неизвестные треки {unknown}")
+        if not any(isinstance(v, (int, float)) and v > 0 for v in s["weights"].values()):
+            errors.append(f"config: в пропорции {s['id']} все веса нулевые")
+    if splits and cfg.get("defaultSplit") not in split_ids:
+        errors.append(f"config: defaultSplit {cfg.get('defaultSplit')!r} нет среди пропорций {split_ids}")
+    daily = cfg.get("dailyNew", 10)
+    if not isinstance(daily, int) or not 1 <= daily <= 100:
+        errors.append("config: dailyNew должно быть целым от 1 до 100")
+    reasons = cfg.get("feedbackReasons") or []
+    rids = [r.get("id") for r in reasons if isinstance(r, dict)]
+    if len(rids) != len(set(rids)) or any(not nonempty(r.get("label")) for r in reasons if isinstance(r, dict)):
+        errors.append("config: у причин замечаний должны быть уникальные id и непустые label")
+    if cfg.get("feedbackRepo") and not re.match(r"^[\w.-]+/[\w.-]+$", cfg["feedbackRepo"]):
+        errors.append("config: feedbackRepo должен быть вида владелец/репозиторий")
 
-    used = {fc.get("topicId") for fc in facts}
-    for t in topics:
-        if t["id"] not in used:
-            errors.append(f"тема {t['id']} без фактов")
+    fact_ids, topic_ids = set(), set()
+    counts = {}
+    for tr in tracks:
+        if not isinstance(tr, dict) or tr.get("id") not in track_ids:
+            continue
+        counts[tr["id"]] = 0
+        for c in tr.get("courses") or []:
+            if not isinstance(c, dict) or not nonempty(c.get("file")):
+                continue
+            data = load_json(os.path.join(ROOT, c["file"]), errors, c["file"])
+            if data is None:
+                continue
+            if not isinstance(data, dict) or not isinstance(data.get("topics"), list):
+                errors.append(f"{c['file']}: нет списка topics")
+                continue
+            for t in data["topics"]:
+                if not isinstance(t, dict):
+                    errors.append(f"{c['file']}: тема не объект")
+                    continue
+                tid = t.get("id")
+                where_t = f"{c['file']} → тема {tid}"
+                if not nonempty(tid) or not ID_RE.match(tid):
+                    errors.append(f"{where_t}: некорректный id (латиница, цифры, дефис)")
+                elif tid in topic_ids:
+                    errors.append(f"{where_t}: id темы повторяется")
+                topic_ids.add(tid)
+                if not nonempty(t.get("title")):
+                    errors.append(f"{where_t}: нет title")
+                facts = t.get("facts")
+                if not isinstance(facts, list) or not facts:
+                    warns.append(f"{where_t}: тема без фактов")
+                    continue
+                for fc in facts:
+                    if not isinstance(fc, dict):
+                        errors.append(f"{where_t}: факт не объект")
+                        continue
+                    fid = fc.get("id")
+                    where = f"{c['file']} → {fid}"
+                    for k in ("id", "fact", "question", "source"):
+                        if not nonempty(fc.get(k)):
+                            errors.append(f"{where}: пустое обязательное поле {k}")
+                    if nonempty(fid):
+                        if not ID_RE.match(fid):
+                            errors.append(f"{where}: некорректный id")
+                        if fid in fact_ids:
+                            errors.append(f"{where}: id факта повторяется (прогресс привязан к id — дай новый)")
+                        fact_ids.add(fid)
+                    counts[tr["id"]] += 1
+                    for field in ("fact", "question", "source"):
+                        val = str(fc.get(field, ""))
+                        if '"' in val:
+                            errors.append(f"{where}: прямые кавычки в {field} — нужны «ёлочки»")
+                        if "$" in val or "\\frac" in val:
+                            errors.append(f"{where}: LaTeX в {field}")
+                    if not re.search(r"(p\.|s\.|§|стр|раздел|№|ст\.|разд|гл\.|сноска|Glossary|«|\d)", str(fc.get("source", ""))):
+                        warns.append(f"{where}: source без страницы/раздела: {fc.get('source')!r}")
+                    if len(str(fc.get("fact", ""))) > 520:
+                        warns.append(f"{where}: факт длиннее 520 знаков")
+                    if sentences(str(fc.get("fact", ""))) > 3:
+                        warns.append(f"{where}: больше 3 предложений?")
 
-    n = {t: len(v) for t, v in by_track.items()}
-    print(f"фактов: {len(facts)} (courses {n['courses']}, econ-finance {n['econ-finance']}), тем: {len(topics)}")
+    courses_dir = os.path.join(ROOT, "data", "courses")
+    if os.path.isdir(courses_dir):
+        for name in sorted(os.listdir(courses_dir)):
+            if name.endswith(".json") and f"data/courses/{name}" not in used_files:
+                errors.append(f"data/courses/{name}: файл не подключён в config.json (добавь курс в tracks[].courses или удали файл)")
+
+    report(errors, warns, counts, len(topic_ids), strict)
+
+
+def report(errors, warns, counts, n_topics, strict):
+    total = sum(counts.values())
+    print(f"фактов: {total} ({', '.join(f'{k} {v}' for k, v in counts.items())}), тем: {n_topics}")
     print(f"ошибок: {len(errors)}, предупреждений: {len(warns)}")
-    for e in errors[:100]:
+    for e in errors[:200]:
         print("ERROR", e)
     for w in warns[:100]:
         print("warn ", w)

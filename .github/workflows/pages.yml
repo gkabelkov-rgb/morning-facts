@@ -1,0 +1,58 @@
+# Проверка и публикация на GitHub Pages.
+# Каждый push в main: валидатор программы и модульные тесты. Сайт обновляется, только если всё прошло:
+# сломанная правка в data/ не попадёт в приложение, а в Actions будет видно, что именно не так.
+name: Проверка и публикация
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Валидатор программы (config.json и файлы курсов)
+        run: python3 -I scripts/validate_facts.py
+      - name: Модульные тесты
+        run: node --test tests/*.test.mjs
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Собрать сайт (только файлы приложения)
+        run: |
+          mkdir -p _site/data
+          cp index.html app.js logic.js styles.css sw.js manifest.webmanifest _site/
+          cp -r icons _site/
+          cp data/config.json _site/data/
+          cp -r data/courses _site/data/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

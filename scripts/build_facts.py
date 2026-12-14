@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Собирает data/topics.json, data/facts.json и data/issues.json из data/fragments/*.json.
+"""Конвертация результата извлечения в редактируемый формат контента.
 
-Порядок: группы A1…A7 (трек courses: ТВ → МС → Эконометрика-1 → Эконометрика-2 → Статьи → ML → Experimetrics),
-затем B1…B17 (трек econ-finance: макро → микро → финрынки → инфраструктура → привлечение капитала →
-term sheets → фонды → LP-отчётность → регулирование → рынок M&A/CVC). Внутри группы — порядок тем и фактов
-из фрагмента. Темы с полем after_prefix ставятся сразу после последней темы с этим префиксом.
+Источник: data/fragments/*.json (результат извлечения фактов из sources/, хранится только локально).
+Результат: data/config.json (треки и порядок курсов) и data/courses/<курс>.json (темы и факты курса).
 
-Использование: python3 -I scripts/build_facts.py
+ВНИМАНИЕ: после первой конвертации источник правды — data/config.json и data/courses/*.json,
+их правят руками (в том числе на GitHub). Скрипт не перезаписывает существующие файлы без --force.
+
+Использование: python3 -I scripts/build_facts.py [--force]
 """
 import json
 import os
@@ -15,19 +16,27 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRAG = os.path.join(ROOT, "data", "fragments")
 GROUPS = [f"A{i}" for i in range(1, 8)] + [f"B{i}" for i in range(1, 18)]
-TRACK_PREFIX = {"courses": "c", "econ-finance": "e"}
 
-
-def load(group):
-    path = os.path.join(FRAG, f"{group}.json")
-    if not os.path.exists(path):
-        return None
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
+TRACKS = [
+    {"id": "courses", "name": "Курсы", "color": "#2f5d9e", "colorDark": "#7fa8e6"},
+    {"id": "econ-finance", "name": "Экономика и финансы", "color": "#7a4fa3", "colorDark": "#c49be8"},
+]
+COURSES = {  # название → id файла, в порядке программы
+    "ТВ": "tv", "Матстатистика": "ms", "Эконометрика-1": "econ1", "Эконометрика-2": "econ2", "Статьи": "articles",
+    "ML": "ml", "Experimetrics": "experimetrics",
+    "Макроэкономика": "macro", "Микроэкономика II": "micro2", "Финансовые рынки": "finmarkets",
+    "Инфраструктура финрынка": "infra", "Привлечение капитала": "capital", "Term sheets": "term-sheets",
+    "Венчурные фонды": "funds", "LP-отчётность": "lp-reporting", "Регулирование (SEC)": "sec",
+    "Рынок M&A и CVC": "ma-cvc",
+}
+SPLITS = [
+    {"id": "10/0", "label": "10 / 0", "hint": "только курсы", "weights": {"courses": 10, "econ-finance": 0}},
+    {"id": "5/5", "label": "5 / 5", "hint": "поровну", "weights": {"courses": 5, "econ-finance": 5}},
+    {"id": "0/10", "label": "0 / 10", "hint": "только экон. и финансы", "weights": {"courses": 0, "econ-finance": 10}},
+]
 
 
 def place_after(topics):
-    """Переставляет темы с after_prefix после последней темы, id которой == prefix или начинается с prefix-."""
     movable = [t for t in topics if t.get("after_prefix")]
     rest = [t for t in topics if not t.get("after_prefix")]
     for t in movable:
@@ -36,96 +45,60 @@ def place_after(topics):
         for i, r in enumerate(rest):
             if r["id"] == p or r["id"].startswith(p + "-"):
                 idx = i
-        if idx is None:
-            print(f"warn: тема {t['id']}: нет тем с префиксом {p}, ставлю в конец", file=sys.stderr)
-            rest.append(t)
-        else:
-            # после последней темы лекции и после уже вставленных пометок к ней
-            j = idx + 1
-            while j < len(rest) and rest[j].get("after_prefix") == p:
-                j += 1
-            rest.insert(j, t)
+        j = len(rest) if idx is None else idx + 1
+        while j < len(rest) and rest[j].get("after_prefix") == p:
+            j += 1
+        rest.insert(j, t)
     return rest
 
 
 def main():
-    topics, facts_by_topic, issues, missing = [], {}, [], []
+    force = "--force" in sys.argv
+    cfg_path = os.path.join(ROOT, "data", "config.json")
+    if os.path.exists(cfg_path) and not force:
+        sys.exit("data/config.json уже есть — это источник правды. Перезаписать: --force (ручные правки пропадут).")
+    topics, facts_by_topic = [], {}
     for g in GROUPS:
-        data = load(g)
-        if data is None:
-            missing.append(g)
-            continue
-        for t in data["topics"]:
-            t = dict(t)
-            t["group"] = g
-            topics.append(t)
+        path = os.path.join(FRAG, f"{g}.json")
+        if not os.path.exists(path):
+            sys.exit(f"нет фрагмента {path}")
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        topics += data["topics"]
         for fc in data["facts"]:
             facts_by_topic.setdefault(fc["topic"], []).append(fc)
-        for it in data.get("issues", []):
-            issues.append({"group": g, **it})
-
-    ids = [t["id"] for t in topics]
-    dup = {i for i in ids if ids.count(i) > 1}
-    if dup:
-        sys.exit(f"повторяющиеся id тем между фрагментами: {sorted(dup)}")
-
-    # after_prefix — только внутри своего трека
     ordered = []
-    for track in ("courses", "econ-finance"):
-        ordered += place_after([t for t in topics if t["track"] == track])
+    for tr in TRACKS:
+        ordered += place_after([t for t in topics if t["track"] == tr["id"]])
 
-    out_topics, out_facts = [], []
-    counters = {"courses": 0, "econ-finance": 0}
-    topic_counters = {"courses": 0, "econ-finance": 0}
+    courses = {}
     for t in ordered:
-        track = t["track"]
-        topic_counters[track] += 1
-        tf = facts_by_topic.get(t["id"], [])
-        first = counters[track] + 1
-        for k, fc in enumerate(tf, 1):
-            counters[track] += 1
-            out_facts.append({
-                "id": f"{t['id']}-{k:02d}",
-                "track": track,
-                "course": t["course"],
-                "topic": t["title"],
-                "topicId": t["id"],
-                "order": counters[track],
-                "fact": fc["fact"].strip(),
-                "question": fc["question"].strip(),
-                "source": fc["source"].strip(),
-                "kind": fc.get("kind", ""),
-                "thesis": t["thesis"],
-            })
-        out_topics.append({
-            "id": t["id"],
-            "track": track,
-            "course": t["course"],
-            "title": t["title"],
-            "order": topic_counters[track],
-            "thesis": t["thesis"],
-            "facts": len(tf),
-            "firstFact": first,
-        })
+        cid = COURSES[t["course"]]
+        c = courses.setdefault(cid, {"track": t["track"], "title": t["course"], "topics": []})
+        facts = []
+        for k, fc in enumerate(facts_by_topic.get(t["id"], []), 1):
+            facts.append({"id": f"{t['id']}-{k:02d}", "kind": fc.get("kind", ""), "fact": fc["fact"].strip(),
+                          "question": fc["question"].strip(), "source": fc["source"].strip()})
+        c["topics"].append({"id": t["id"], "title": t["title"], "thesis": t["thesis"], "facts": facts})
 
-    def dump(name, obj, one_per_line=False):
-        path = os.path.join(ROOT, "data", name)
-        with open(path, "w", encoding="utf-8") as f:
-            if one_per_line:
-                f.write("[\n")
-                f.write(",\n".join(json.dumps(x, ensure_ascii=False) for x in obj))
-                f.write("\n]\n")
-            else:
-                json.dump(obj, f, ensure_ascii=False, indent=1)
-                f.write("\n")
-
-    dump("topics.json", out_topics, one_per_line=True)
-    dump("facts.json", out_facts, one_per_line=True)
-    dump("issues.json", issues)
-    print(f"тем: {len(out_topics)}, фактов: {len(out_facts)} "
-          f"(courses {counters['courses']}, econ-finance {counters['econ-finance']}), issues: {len(issues)}")
-    if missing:
-        print("нет фрагментов:", ", ".join(missing))
+    os.makedirs(os.path.join(ROOT, "data", "courses"), exist_ok=True)
+    cfg = {"title": "Утренние факты", "dailyNew": 10, "tracks": [], "splits": SPLITS, "defaultSplit": "5/5"}
+    for tr in TRACKS:
+        entry = dict(tr)
+        entry["courses"] = []
+        for title, cid in COURSES.items():
+            if cid in courses and courses[cid]["track"] == tr["id"]:
+                entry["courses"].append({"id": cid, "title": title, "file": f"data/courses/{cid}.json"})
+        cfg["tracks"].append(entry)
+    for cid, c in courses.items():
+        with open(os.path.join(ROOT, "data", "courses", f"{cid}.json"), "w", encoding="utf-8") as f:
+            json.dump({"topics": c["topics"]}, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+    with open(cfg_path, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    n = sum(len(t["facts"]) for c in courses.values() for t in c["topics"])
+    print(f"курсов: {len(courses)}, тем: {sum(len(c['topics']) for c in courses.values())}, фактов: {n}")
 
 
 if __name__ == "__main__":

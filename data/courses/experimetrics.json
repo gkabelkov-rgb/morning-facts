@@ -1,0 +1,837 @@
+{
+  "topics": [
+    {
+      "id": "exp-b0",
+      "title": "Организация курса",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-b0-01",
+          "kind": "data",
+          "fact": "Оценка в курсе: две домашки по 12% (сдача 29.11 и 13.12), проект по анализу текста 26% (20.12), тест 50% (22.12, 80 минут, без вычислений, только по слайдам), до 2% бонуса за участие в экспериментах.",
+          "question": "Из чего складывается оценка в курсе Experimetrics?",
+          "source": "Experimetrics B0 (Experimetrics B 0 Course Intro.pdf), p.4–9"
+        },
+        {
+          "id": "exp-b0-02",
+          "kind": "pitfall",
+          "fact": "Преподаватель прямо не рекомендует решать домашки через LLM: сложный код из LLM часто даёт ответы, отличные от ответов преподавателя.",
+          "question": "Почему не рекомендуется делать домашки по Experimetrics через LLM?",
+          "source": "Experimetrics B0 (Experimetrics B 0 Course Intro.pdf), p.6"
+        }
+      ]
+    },
+    {
+      "id": "exp-b1-intro",
+      "title": "Анализ текста: методы и данные",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-b1-intro-01",
+          "kind": "definition",
+          "fact": "Три метода анализа текста в курсе: bag-of-words регрессии (какие слова связаны с исходом), словарные методы (сумма баллов слов из лексикона) и категоризация текстов через LLM.",
+          "question": "Какие три метода анализа текста изучаются в курсе?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.4"
+        },
+        {
+          "id": "exp-b1-intro-02",
+          "kind": "data",
+          "fact": "Эксперимент «краудсорсинг убеждающих сообщений»: пары решают, взять €50 каждому или погасить тонну CO₂, и каждый пишет партнёру сообщение. Участвовали 1732 человека с Prolific, рабочая выборка — 1212 человек с противоположной рекомендацией партнёра.",
+          "question": "Как устроен эксперимент с убеждающими сообщениями и какова его рабочая выборка?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.6–9"
+        },
+        {
+          "id": "exp-b1-intro-03",
+          "kind": "data",
+          "fact": "В эксперименте с убеждающими сообщениями 38% предлагавших сократить выбросы переубеждены взять деньги, 12% — наоборот.",
+          "question": "Какие доли участников были переубеждены в эксперименте с €50 и тонной CO₂?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.6–9"
+        },
+        {
+          "id": "exp-b1-intro-04",
+          "kind": "definition",
+          "fact": "Переменные эксперимента: PpropReduce, PMessage (текст сообщения), Persuaded (переубеждён ли участник) и confChange (изменение уверенности, от −9 до 9).",
+          "question": "Какие переменные используются в данных об убеждающих сообщениях?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.36"
+        },
+        {
+          "id": "exp-b1-intro-05",
+          "kind": "rule",
+          "fact": "Чтобы понять, какие слова связаны с исходом, когда слов больше, чем наблюдений, применяют BOW-регрессию с LASSO (cv.glmnet) и интерпретируют на λ_1se. Отбор признаков нестабилен.",
+          "question": "Какой метод выбрать, если слов больше, чем наблюдений, а нужно найти слова, связанные с исходом?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.24–42"
+        }
+      ]
+    },
+    {
+      "id": "exp-b1-prep",
+      "title": "Анализ текста: предобработка",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-b1-prep-01",
+          "kind": "condition",
+          "fact": "Предобработка (токенизация, стемминг, стоп-слова, n-граммы) нужна только для BOW и словарных методов; LLM работают с сырым текстом.",
+          "question": "Для каких методов анализа текста нужна предобработка?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.10–22"
+        },
+        {
+          "id": "exp-b1-prep-02",
+          "kind": "mechanics",
+          "fact": "Стемминг быстрый, но грубый (studies → studi); лемматизация медленнее, но точнее (better → good).",
+          "question": "Чем стемминг отличается от лемматизации?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.13–14"
+        },
+        {
+          "id": "exp-b1-prep-03",
+          "kind": "mechanics",
+          "fact": "Удаление стоп-слов сокращает текст на 30–50% слов. Для анализа тональности отрицания вроде «not good» нужно оставлять.",
+          "question": "Что происходит со словарём при удалении стоп-слов и когда их нельзя убирать?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.15–16"
+        },
+        {
+          "id": "exp-b1-prep-04",
+          "kind": "mechanics",
+          "fact": "N-граммы сохраняют локальный порядок слов, но размер словаря растёт экспоненциально.",
+          "question": "Что дают n-граммы и чем за это приходится платить?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.19–20"
+        },
+        {
+          "id": "exp-b1-prep-05",
+          "kind": "definition",
+          "fact": "Bag-of-words превращает документ в разреженный вектор частот слов; совокупность таких векторов — матрица DFM (document-feature matrix). Порядок слов и смысл теряются.",
+          "question": "Что такое bag-of-words и матрица DFM, что при этом теряется?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.17–18"
+        },
+        {
+          "id": "exp-b1-prep-06",
+          "kind": "rule",
+          "fact": "Перед BOW и словарями применяют токенизацию, стоп-слова, стемминг или лемматизацию и n-граммы; для LLM это не нужно.",
+          "question": "Какие шаги предобработки применяют перед BOW и словарями?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.10–22"
+        },
+        {
+          "id": "exp-b1-prep-07",
+          "kind": "mechanics",
+          "fact": "В R предобработка идёт через quanteda: corpus, tokens, удаление стоп-слов, n-граммы (tokens_ngrams), dfm, облако слов (textplot_wordcloud).",
+          "question": "Какие функции quanteda используются для предобработки текста?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.23"
+        }
+      ]
+    },
+    {
+      "id": "exp-b1-bow",
+      "title": "Анализ текста: BOW-регрессия и LASSO",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-b1-bow-01",
+          "kind": "pitfall",
+          "fact": "В BOW-регрессии слов больше, чем наблюдений, поэтому МНК переобучается.",
+          "question": "Почему обычный МНК не подходит для BOW-регрессии?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.24–30"
+        },
+        {
+          "id": "exp-b1-bow-02",
+          "kind": "formula",
+          "fact": "LASSO минимизирует Σ(y − β₀ − Σβⱼxⱼ)² + λΣ|βⱼ|. Часть коэффициентов становится ровно нулём, то есть признаки отбираются автоматически; метод работает и с logit/probit.",
+          "question": "Какую функцию минимизирует LASSO и что он делает с коэффициентами?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.27"
+        },
+        {
+          "id": "exp-b1-bow-03",
+          "kind": "mechanics",
+          "fact": "Параметр λ в LASSO выбирают k-fold кросс-валидацией (часто k = 10).",
+          "question": "Как выбирают λ в LASSO?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.28–29"
+        },
+        {
+          "id": "exp-b1-bow-04",
+          "kind": "definition",
+          "fact": "λ_min даёт минимальную ошибку CV и более сложную модель; λ_1se — наибольшая λ в пределах одной стандартной ошибки от минимума, модель проще и лучше для интерпретации.",
+          "question": "Чем λ_min отличается от λ_1se?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.28, p.39"
+        },
+        {
+          "id": "exp-b1-bow-05",
+          "kind": "rule",
+          "fact": "Чтение CV-графика: U-образная кривая означает, что признаки работают; плоская — что признаки не предсказывают; широкие усы — высокая вариативность между фолдами.",
+          "question": "О чём говорит U-образная и плоская кривая на графике кросс-валидации LASSO?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.40–42"
+        },
+        {
+          "id": "exp-b1-bow-06",
+          "kind": "pitfall",
+          "fact": "LASSO нестабилен при коррелированных регрессорах, слабом сигнале и малой выборке: для прогноза это не проблема, для интерпретации проблема. Фиксируют seed, запускают много раз и берут часто выбираемые признаки.",
+          "question": "Когда LASSO нестабилен и как с этим работать при интерпретации?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.30"
+        },
+        {
+          "id": "exp-b1-bow-07",
+          "kind": "data",
+          "fact": "Novak и Smith, недвижимость Джорджии, 414 тыс. сделок: текст объявлений снижает ошибку предсказания цены более чем на 25%, LASSO вне выборки лучше OLS; коэффициенты — неявные цены слов.",
+          "question": "Что показали Novak и Smith про текст объявлений о недвижимости?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.25–32"
+        },
+        {
+          "id": "exp-b1-bow-08",
+          "kind": "pitfall",
+          "fact": "На данных курса BOW нестабилен и часто выбирает λ → ∞ (остаётся только константа): данных мало.",
+          "question": "Что часто происходит с BOW-регрессией на данных курса и почему?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.35"
+        },
+        {
+          "id": "exp-b1-bow-09",
+          "kind": "rule",
+          "fact": "В проекте нужно показывать таблицу топ-10 или топ-20 признаков с коэффициентами, а не сырой вывод модели.",
+          "question": "Как следует представлять результаты BOW-регрессии в проекте?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.43"
+        }
+      ]
+    },
+    {
+      "id": "exp-b1-dict",
+      "title": "Анализ текста: словарные методы",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-b1-dict-01",
+          "kind": "definition",
+          "fact": "Словарные методы считают сумму баллов слов текста по готовому лексикону (LIWC, AFINN, VADER, Harvard GI, Loughran–McDonald, Lexicoder, NRC). Метод прозрачный, быстрый, без обучения.",
+          "question": "Что такое словарные методы анализа текста и их достоинства?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.44–51"
+        },
+        {
+          "id": "exp-b1-dict-02",
+          "kind": "pitfall",
+          "fact": "Словарные методы не видят контекст (viral marketing и viral infection), страдают от многозначности, сленга и сарказма.",
+          "question": "Каковы ограничения словарных методов?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.48"
+        },
+        {
+          "id": "exp-b1-dict-03",
+          "kind": "theorem",
+          "fact": "Финансовый словарь Loughran–McDonald предсказывает лучше общих словарей (Tetlock 2007; Loughran, McDonald 2011).",
+          "question": "Какой словарь лучше общих подходит для финансовых текстов?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.50"
+        },
+        {
+          "id": "exp-b1-dict-04",
+          "kind": "mechanics",
+          "fact": "Балл словаря затем идёт ковариатой в регрессию.",
+          "question": "Как используют балл словарного метода в дальнейшем анализе?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.44–51"
+        },
+        {
+          "id": "exp-b1-dict-05",
+          "kind": "rule",
+          "fact": "Если нужен балл тональности или эмоций без обучения, берут словарный метод (Lexicoder, NRC, для финансов — Loughran–McDonald); он не видит контекст и сарказм.",
+          "question": "Какой метод выбрать для балла тональности без обучения и какая оговорка?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.44–51"
+        },
+        {
+          "id": "exp-b1-dict-06",
+          "kind": "mechanics",
+          "fact": "В R словари применяют через dfm_lookup и dictionary (quanteda) и tidytext::get_sentiments; затем баллы или категории идут в lm/glm.",
+          "question": "Какие функции R используются для словарных методов?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.44–51"
+        }
+      ]
+    },
+    {
+      "id": "exp-b1-cat",
+      "title": "Анализ текста: категоризация и LLM",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-b1-cat-01",
+          "kind": "definition",
+          "fact": "Способы категоризации текстов: вручную (двое кодировщиков и проверка согласия), supervised (разметить часть и обучить классификатор), unsupervised (LDA с заданным числом тем, требует предобработки), LLM как ассистент.",
+          "question": "Какие существуют способы категоризации текстов?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.52"
+        },
+        {
+          "id": "exp-b1-cat-02",
+          "kind": "mechanics",
+          "fact": "LLM-процедура категоризации: промпт 1 выделяет 5–7 категорий с определением и примерами; промпт 2 строит бинарную матрицу «сообщение × категория». Затем ошибки разметки проверяют и исправляют.",
+          "question": "Как устроена двухпромптовая LLM-категоризация текстов?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.53–64"
+        },
+        {
+          "id": "exp-b1-cat-03",
+          "kind": "condition",
+          "fact": "Для воспроизводимости LLM-категоризации используют API с фиксированными temperature и top-p и мелкие батчи с напоминанием категорий.",
+          "question": "Как обеспечить воспроизводимость LLM-категоризации?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.63"
+        },
+        {
+          "id": "exp-b1-cat-04",
+          "kind": "rule",
+          "fact": "Валидированные пакеты TopicGPT и Relatio дают меньше «степеней свободы исследователя», чем самостоятельные промпты.",
+          "question": "Зачем использовать пакеты TopicGPT и Relatio?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.64"
+        },
+        {
+          "id": "exp-b1-cat-05",
+          "kind": "rule",
+          "fact": "Чтобы сгруппировать тексты по темам или аргументам, применяют LLM-категоризацию (два промпта и проверка), LDA, TopicGPT или Relatio; для воспроизводимости нужны API и фиксированная temperature.",
+          "question": "Какой метод выбрать, чтобы сгруппировать тексты по темам или аргументам?",
+          "source": "Experimetrics B1 (Experimetrics B 1 Text Analysis.pdf), p.52–64"
+        }
+      ]
+    },
+    {
+      "id": "exp-02-struct",
+      "title": "Структурное моделирование",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-02-struct-01",
+          "kind": "definition",
+          "fact": "Неструктурная (reduced-form, ML) модель описывает связи и годится для прогноза, но ломается при структурных сдвигах (критика Лукаса).",
+          "question": "Чем ограничена неструктурная модель?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.4–10"
+        },
+        {
+          "id": "exp-02-struct-02",
+          "kind": "definition",
+          "fact": "Структурная модель выводит уравнения из теории; её параметры имеют экономический смысл (эластичности, неприятие риска), она годится для контрфактуальных сценариев и политики.",
+          "question": "Что такое структурная модель и для чего она годится?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.4–10"
+        },
+        {
+          "id": "exp-02-struct-03",
+          "kind": "pitfall",
+          "fact": "Риск структурной модели — ошибка спецификации: например, EUT вместо теории перспектив неверно оценивает страховки.",
+          "question": "В чём главный риск структурного моделирования?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.4–10"
+        },
+        {
+          "id": "exp-02-struct-04",
+          "kind": "definition",
+          "fact": "Шум в структурной модели — её часть: ошибка Фехнера (ошибка вычисления; нормальная даёт probit, Гумбель — logit), случайные предпочтения и tremble (с некоторой вероятностью случайный выбор, нужен для экстремальных выборов).",
+          "question": "Какие виды шума включают в структурную модель выбора?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.9"
+        },
+        {
+          "id": "exp-02-struct-05",
+          "kind": "rule",
+          "fact": "Цели структурной оценки: параметры ненаблюдаемых характеристик (риск, альтруизм), их зависимость от характеристик людей, доли типов в популяции и сравнение теорий, которые OLS не различает.",
+          "question": "Какие задачи решает структурная оценка в экспериментальной экономике?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.10–12"
+        },
+        {
+          "id": "exp-02-struct-06",
+          "kind": "rule",
+          "fact": "Для прогноза против политики или контрфактов выбирают: reduced-form/ML для прогноза, структурную модель для политики и контрфактов (критика Лукаса).",
+          "question": "Когда выбирают reduced-form модель, а когда структурную?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.6–8"
+        }
+      ]
+    },
+    {
+      "id": "exp-02-mle",
+      "title": "Метод максимального правдоподобия",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-02-mle-01",
+          "kind": "formula",
+          "fact": "Пример ММП: в урне 7 красных шаров из 10, L(p) = p⁷(1 − p)³, оценка p̂ = 0.7.",
+          "question": "Чему равна ММП-оценка доли красных шаров, если из 10 вытащено 7 красных?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.17–22"
+        },
+        {
+          "id": "exp-02-mle-02",
+          "kind": "mechanics",
+          "fact": "Максимизируют logL, а не L, потому что произведение вероятностей почти ноль; logL всегда отрицательна.",
+          "question": "Почему при ММП максимизируют логарифм правдоподобия?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.17–22"
+        },
+        {
+          "id": "exp-02-mle-03",
+          "kind": "formula",
+          "fact": "Асимптотическая дисперсия оценки равна (−∂²logL/∂p²)⁻¹; для многих параметров — обратный гессиан. В примере с урной a.s.e. = 0.145.",
+          "question": "Как получить асимптотическую дисперсию ММП-оценки?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.23–24"
+        },
+        {
+          "id": "exp-02-mle-04",
+          "kind": "theorem",
+          "fact": "Чем «острее» logL около максимума, тем точнее оценка.",
+          "question": "Что говорит кривизна logL о точности ММП-оценки?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.23–24"
+        },
+        {
+          "id": "exp-02-mle-05",
+          "kind": "pitfall",
+          "fact": "При численной максимизации бывают плоские участки и несколько локальных максимумов; результат зависит от начальных значений.",
+          "question": "Какие трудности возникают при численной максимизации правдоподобия?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.25"
+        },
+        {
+          "id": "exp-02-mle-06",
+          "kind": "mechanics",
+          "fact": "В R: optim(start, negLogL, hessian = TRUE); стандартные ошибки — sqrt(diag(solve(hessian))).",
+          "question": "Как получить стандартные ошибки ММП-оценок в R через optim?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.26, p.36"
+        },
+        {
+          "id": "exp-02-mle-07",
+          "kind": "formula",
+          "fact": "t-тест H₀: β = β₀: t = (β̂ − β₀)/SE, двусторонний p-value = 2·min(Φ(t), 1 − Φ(t)).",
+          "question": "Как считают t-статистику и p-value при проверке β = β₀ после ММП?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.37"
+        },
+        {
+          "id": "exp-02-mle-08",
+          "kind": "rule",
+          "fact": "Для оценки поведенческого параметра (риск, неравенство) берут структурную модель и ММП (optim, гессиан); спецификация должна быть верной, стоит пробовать разные начальные значения.",
+          "question": "Как оценить поведенческий параметр вроде неприятия риска?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.4–36"
+        }
+      ]
+    },
+    {
+      "id": "exp-02-house",
+      "title": "Модель выбора лотерей house money",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-02-house-01",
+          "kind": "definition",
+          "fact": "Пример house money (1050 субъектов): выбор между 5 долл. наверняка и лотереей 50/50 на 0 или 10 долл. при эндаументе w.",
+          "question": "Как устроен выбор в примере house money?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.27–39"
+        },
+        {
+          "id": "exp-02-house-02",
+          "kind": "formula",
+          "fact": "Полезности: EU(S) = (w + 5)^r, EU(R) = 0.5·w^r + 0.5·(w + 10)^r, где r — параметр кривизны полезности.",
+          "question": "Какие ожидаемые полезности безопасного и рискованного вариантов в модели house money?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.27–39"
+        },
+        {
+          "id": "exp-02-house-03",
+          "kind": "formula",
+          "fact": "Probit-вариант: P(S) = Φ((EU(S) − EU(R))/σ); logit-вариант: P(S) = invlogit(EU(S) − EU(R)).",
+          "question": "Как записывают вероятность выбора безопасного варианта в probit- и logit-версиях?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.28–39"
+        },
+        {
+          "id": "exp-02-house-04",
+          "kind": "definition",
+          "fact": "Полная интеграция активов даёт полезность (w + x)^r, неполная — (βw + x)^r.",
+          "question": "Чем отличаются полная и неполная интеграция активов в модели?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.27–39"
+        },
+        {
+          "id": "exp-02-house-05",
+          "kind": "data",
+          "fact": "Результаты house money: модель 1a даёт r = 0.78 (отличается от 1, p = 0.026), модель 2a — r = 0.67 (p < 0.01).",
+          "question": "Какие оценки r получены в моделях 1a и 2a?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.40"
+        },
+        {
+          "id": "exp-02-house-06",
+          "kind": "rule",
+          "fact": "Бинарный выбор между лотереями моделируют как probit (ошибка Фехнера, нормальная) или logit (Гумбель) от разности полезностей; для экстремальных выборов добавляют tremble.",
+          "question": "Какую модель выбрать для бинарного выбора между лотереями?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.9, p.28–39"
+        }
+      ]
+    },
+    {
+      "id": "exp-02-compare",
+      "title": "Сравнение моделей",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-02-compare-01",
+          "kind": "definition",
+          "fact": "Вложенные модели — те, где одна получается ограничениями другой. Для них Wald, LR и LM асимптотически эквивалентны, в малых выборках предпочтителен LR.",
+          "question": "Какие тесты применимы к вложенным моделям и какой лучше в малых выборках?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.41–44"
+        },
+        {
+          "id": "exp-02-compare-02",
+          "kind": "formula",
+          "fact": "LR-статистика: LR = 2(logL_U − logL_R) ~ χ²(q), где q — число ограничений.",
+          "question": "Как считают LR-статистику и какое у неё распределение?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.41–44"
+        },
+        {
+          "id": "exp-02-compare-03",
+          "kind": "formula",
+          "fact": "Информационные критерии для невложенных моделей: AIC = 2k − 2lnL̂, BIC = k·ln n − 2lnL̂. Меньше — лучше, но значимости они не проверяют.",
+          "question": "Как считают AIC и BIC и как их читают?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.45"
+        },
+        {
+          "id": "exp-02-compare-04",
+          "kind": "definition",
+          "fact": "Тест Вуонга: H₀ — модели одинаково хороши; берут среднее индивидуальных логарифмов отношения правдоподобий, статистика Z ~ N(0,1).",
+          "question": "Как устроен тест Вуонга?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.46–49"
+        },
+        {
+          "id": "exp-02-compare-05",
+          "kind": "definition",
+          "fact": "Тест Кларка использует медиану: это sign-test доли субъектов, у которых модель 1 лучше (DescTools::SignTest).",
+          "question": "Как устроен тест Кларка?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.50–51"
+        },
+        {
+          "id": "exp-02-compare-06",
+          "kind": "pitfall",
+          "fact": "Число параметров можно штрафовать как (p/2)·ln n, но консенсуса по поправке нет.",
+          "question": "Есть ли общепринятая поправка на число параметров при сравнении невложенных моделей?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.52–54"
+        },
+        {
+          "id": "exp-02-compare-07",
+          "kind": "rule",
+          "fact": "По мнению автора, Вуонг требует больше допущений и проблематичен для вложенных моделей (Wilson 2015); Кларк мощнее в малых выборках (Clarke 2007). Сообщать оба теста, больше доверять Кларку.",
+          "question": "Какому из тестов для невложенных моделей автор курса доверяет больше?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.54"
+        },
+        {
+          "id": "exp-02-compare-08",
+          "kind": "rule",
+          "fact": "Вложенные модели сравнивают LR-тестом с χ²(число ограничений), лучше Wald в малых выборках; невложенные — тестом Кларка (плюс Вуонг), AIC/BIC как ориентир.",
+          "question": "Какие тесты применять к вложенным, а какие к невложенным моделям?",
+          "source": "Experimetrics Exp 2 (Experimetrics 2 MLE Structural Modeling.pdf), p.41–54"
+        }
+      ]
+    },
+    {
+      "id": "exp-03-eut",
+      "title": "EUT и её нарушения",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-03-eut-01",
+          "kind": "definition",
+          "fact": "EUT: полезность определяется итоговым богатством, вероятности входят линейно, неприятие риска возникает только из вогнутости полезности.",
+          "question": "Что предполагает теория ожидаемой полезности (EUT)?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.3–5"
+        },
+        {
+          "id": "exp-03-eut-02",
+          "kind": "theorem",
+          "fact": "Парадокс Санкт-Петербурга решается полезностью U = ln w (Бернулли).",
+          "question": "Как Бернулли решает парадокс Санкт-Петербурга?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.3–5"
+        },
+        {
+          "id": "exp-03-eut-03",
+          "kind": "pitfall",
+          "fact": "Эффект фрейминга: при одинаковых итогах рискуют 28% при формулировке в выигрышах против 64% при формулировке в потерях; в «азиатской болезни» — 28% против 78%.",
+          "question": "Как фрейминг выигрыша и потери меняет долю рискующих?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.6–10"
+        },
+        {
+          "id": "exp-03-eut-04",
+          "kind": "theorem",
+          "fact": "Теорема калибровки Рабина: отказ от ставки 50/50 −100/+125 долл. при вогнутой U означает абсурдное неприятие крупных ставок; правдоподобнее неприятие потерь.",
+          "question": "О чём теорема калибровки Рабина?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.11–12"
+        },
+        {
+          "id": "exp-03-eut-05",
+          "kind": "pitfall",
+          "fact": "Парадокс Алле показывает переоценку определённости.",
+          "question": "Что демонстрирует парадокс Алле?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.13–15"
+        }
+      ]
+    },
+    {
+      "id": "exp-03-pt",
+      "title": "Теория перспектив",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-03-pt-01",
+          "kind": "definition",
+          "fact": "Теория перспектив (Kahneman, Tversky 1979; кумулятивная 1992) включает зависимость от точки отсчёта, неприятие потерь (функция ценности круче для потерь), убывающую чувствительность (вогнута для выигрышей, выпукла для потерь) и взвешивание вероятностей обратной S-формы.",
+          "question": "Из каких элементов состоит теория перспектив?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.16–20"
+        },
+        {
+          "id": "exp-03-pt-02",
+          "kind": "theorem",
+          "fact": "Взвешивание вероятностей обратной S-формы: малые вероятности переоцениваются, большие недооцениваются. Вместе с остальными элементами это даёт «четырёхчастный паттерн» отношения к риску.",
+          "question": "Как в теории перспектив взвешиваются вероятности и какой паттерн получается?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.16–20"
+        },
+        {
+          "id": "exp-03-pt-03",
+          "kind": "formula",
+          "fact": "Функция ценности: v(x) = x^α при x ≥ 0 и v(x) = −λ(−x)^β при x < 0; λ — коэффициент неприятия потерь.",
+          "question": "Как записывается функция ценности в теории перспектив?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.26–27"
+        },
+        {
+          "id": "exp-03-pt-04",
+          "kind": "formula",
+          "fact": "Весовая функция: w(p) = p^γ / [p^γ + (1 − p)^γ]^{1/γ}. При γ ∈ (0,1) получается обратная S-форма, при γ = 1 — EUT.",
+          "question": "Как записывается функция взвешивания вероятностей и что значит γ = 1?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.26–27"
+        },
+        {
+          "id": "exp-03-pt-05",
+          "kind": "rule",
+          "fact": "Когда выборы под риском нарушают EUT (фрейминг, Алле), применяют теорию перспектив с параметрами α, β, λ, γ; для оценки λ нужен фрейм потерь.",
+          "question": "Когда применять теорию перспектив и что нужно для оценки λ?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.11–28"
+        }
+      ]
+    },
+    {
+      "id": "exp-03-hr",
+      "title": "Оценка теории перспектив: Harrison и Rutström, кластеры",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-03-hr-01",
+          "kind": "data",
+          "fact": "Harrison и Rutström (2009): 158 субъектов, 9311 выборов между лотереями; фреймы выигрыша, потерь и смешанный (нужен для оценки λ).",
+          "question": "Каков дизайн и объём данных у Harrison и Rutström (2009)?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.21–24"
+        },
+        {
+          "id": "exp-03-hr-02",
+          "kind": "mechanics",
+          "fact": "В дизайне Harrison и Rutström позиция лотереи слева или справа рандомизирована, оплачиваются 3 случайно выбранных выбора.",
+          "question": "Как рандомизирован и оплачивается выбор у Harrison и Rutström?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.21–24"
+        },
+        {
+          "id": "exp-03-hr-03",
+          "kind": "formula",
+          "fact": "Спецификация EUT: U = (s + x)^r, P_R = G(EU_R − EU_L), где G — логистическая функция.",
+          "question": "Как задаётся EUT-спецификация для данных Harrison и Rutström?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.25"
+        },
+        {
+          "id": "exp-03-hr-04",
+          "kind": "pitfall",
+          "fact": "Кластерная зависимость: у каждого субъекта 60 выборов, они не независимы. Стандартные ошибки по гессиану занижены, значимость завышена (пример: «женщины выше мужчин» на повторных измерениях одного человека).",
+          "question": "Почему стандартные ошибки по гессиану неверны при множестве выборов одного субъекта?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.30–36"
+        },
+        {
+          "id": "exp-03-hr-05",
+          "kind": "mechanics",
+          "fact": "Бутстреп с кластеризацией: субъектов выбирают с возвращением и добавляют все их выборы; 1000 повторов, set.seed(1). Обычный бутстреп по наблюдениям ошибку не исправляет.",
+          "question": "Как устроен кластерный бутстреп?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.39–41"
+        },
+        {
+          "id": "exp-03-hr-06",
+          "kind": "formula",
+          "fact": "Гетерогенность: параметр задают как r = b₀ + b₁·male (b₀ = 0.797, b₁ = 0.132) и проверяют H₀: b₁ = 0.",
+          "question": "Как моделируют зависимость параметра риска от пола?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.42"
+        },
+        {
+          "id": "exp-03-hr-07",
+          "kind": "definition",
+          "fact": "Смешанная модель EUT/PT у Harrison и Rutström допускает разные теории у одного человека в разных решениях; альтернатива — тип закреплён за субъектом (Fehr-Duda et al. 2010).",
+          "question": "Чем отличается смешанная модель EUT/PT у H&R от модели с фиксированным типом субъекта?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.43"
+        },
+        {
+          "id": "exp-03-hr-08",
+          "kind": "rule",
+          "fact": "Если у субъекта много решений, применяют кластерный бутстреп по субъектам: обычные SE занижены.",
+          "question": "Что делать со стандартными ошибками при многих решениях одного субъекта?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.30–41"
+        },
+        {
+          "id": "exp-03-hr-09",
+          "kind": "rule",
+          "fact": "Если параметр зависит от пола или возраста, его задают как b₀ + b₁·характеристика и тестируют b₁ = 0.",
+          "question": "Как оценивают зависимость параметра от пола или возраста?",
+          "source": "Experimetrics Exp 3 (Experimetrics 3 Prospect Theory.pdf), p.42"
+        }
+      ]
+    },
+    {
+      "id": "exp-04-fs",
+      "title": "Социальные предпочтения и модель Фера—Шмидта",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-04-fs-01",
+          "kind": "theorem",
+          "fact": "Неэгоистичные предпочтения не означают иррациональности: стандартная теория требует лишь максимизации какой-то функции полезности.",
+          "question": "Означают ли социальные предпочтения иррациональность?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.6"
+        },
+        {
+          "id": "exp-04-fs-02",
+          "kind": "formula",
+          "fact": "Формы социальных предпочтений: альтруизм (1 − α)xᵢ + αxⱼ; злорадство (1 − α)xᵢ − αxⱼ; неприятие неравенства xᵢ − α·max(xⱼ − xᵢ, 0) − β·max(xᵢ − xⱼ, 0); негативная взаимность.",
+          "question": "Как записываются альтруизм, злорадство и неприятие неравенства?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.7"
+        },
+        {
+          "id": "exp-04-fs-03",
+          "kind": "formula",
+          "fact": "Fehr–Schmidt (нотация Kranton et al.): Uᵢ = β·xᵢ + ρ·max(xᵢ − xⱼ, 0) + σ·max(xⱼ − xᵢ, 0). Отношения ρ/β и σ/β показывают, сколько человек готов заплатить за снижение выгодного и невыгодного неравенства.",
+          "question": "Как записывается функция полезности Fehr–Schmidt и что означают ρ/β и σ/β?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.10–15"
+        },
+        {
+          "id": "exp-04-fs-04",
+          "kind": "definition",
+          "fact": "Типы по Fehr–Schmidt: эгоист (ρ = σ = 0); максимизатор суммарного дохода (ρ < 0, σ > 0, β + ρ − σ > 0); не любящий неравенства (ρ < 0, σ < 0); стремящийся к доминированию (ρ > 0, σ < 0).",
+          "question": "Какие типы предпочтений выделяют по знакам ρ и σ?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.10–15"
+        },
+        {
+          "id": "exp-04-fs-05",
+          "kind": "formula",
+          "fact": "Оценка выбора распределения: logit, P(bottom) = e^{U_b − U_t}/(1 + e^{U_b − U_t}).",
+          "question": "Как моделируют выбор между двумя распределениями?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.18"
+        },
+        {
+          "id": "exp-04-fs-06",
+          "kind": "mechanics",
+          "fact": "Дельта-метод даёт стандартные ошибки функций параметров, например ρ/β; в R — msm::deltamethod.",
+          "question": "Как получить SE для отношения параметров ρ/β?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.19"
+        },
+        {
+          "id": "exp-04-fs-07",
+          "kind": "data",
+          "fact": "На симулированных данных платят 19 центов за снижение выгодного неравенства на единицу и 34 цента за снижение невыгодного.",
+          "question": "Сколько платят за снижение выгодного и невыгодного неравенства на симулированных данных?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.20"
+        },
+        {
+          "id": "exp-04-fs-08",
+          "kind": "data",
+          "fact": "Kranton et al.: демократы сильнее не любят выгодное неравенство со «своими» и невыгодное с «чужими»; то же в минимальных группах, то есть это скорее общая «групповость».",
+          "question": "К какому выводу приходят Kranton et al. про группы и неприятие неравенства?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.21"
+        },
+        {
+          "id": "exp-04-fs-09",
+          "kind": "rule",
+          "fact": "SE для отношений параметров (ρ/β) и долей получают дельта-методом (msm::deltamethod).",
+          "question": "Каким методом считают SE для отношений параметров и долей?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.19, p.42"
+        }
+      ]
+    },
+    {
+      "id": "exp-04-mix",
+      "title": "Конечные смеси типов",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-04-mix-01",
+          "kind": "formula",
+          "fact": "Конечная смесь типов: logL = Σ ln[p·lᵢ¹ + (1 − p)·lᵢ²]. Данные сами показывают, какие типы есть.",
+          "question": "Как записывается логарифм правдоподобия конечной смеси двух типов?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.23–29"
+        },
+        {
+          "id": "exp-04-mix-02",
+          "kind": "mechanics",
+          "fact": "Ограничения при оптимизации: p ∈ (0,1) задают через p = invlogit(θ), положительный x — через eᶿ; SE затем считают дельта-методом.",
+          "question": "Как накладывают ограничения на параметры при оценке смеси?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.25"
+        },
+        {
+          "id": "exp-04-mix-03",
+          "kind": "formula",
+          "fact": "Когда тип закреплён за субъектом, logL = Σ_s ln[p·Π_c l¹_{sc} + (1 − p)·Π_c l²_{sc}]; такая постановка правильнее.",
+          "question": "Как записывают правдоподобие смеси, если тип закреплён за субъектом?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.28–29"
+        },
+        {
+          "id": "exp-04-mix-04",
+          "kind": "pitfall",
+          "fact": "Сколько типов: LR и Wald для p = 0 невалидны (граница пространства параметров, неидентифицируемость); числа типов сравнивают тестами Вуонга или Кларка.",
+          "question": "Чем сравнивают число типов в смеси и почему не LR?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.31"
+        },
+        {
+          "id": "exp-04-mix-05",
+          "kind": "pitfall",
+          "fact": "При повторных выборах одного субъекта ошибки нужно бутстрепить по субъектам.",
+          "question": "Как получать SE, если у субъекта много повторных выборов в модели смеси?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.27"
+        },
+        {
+          "id": "exp-04-mix-06",
+          "kind": "rule",
+          "fact": "Для популяции из разных типов берут конечную смесь с типом, закреплённым за субъектом; число типов выбирают тестами Вуонга или Кларка, не LR.",
+          "question": "Какую модель применять для популяции из разных типов?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.22–31"
+        }
+      ]
+    },
+    {
+      "id": "exp-04-norms",
+      "title": "Социальные нормы и идеалы справедливости",
+      "thesis": "sources/courses/knowledge-graph/theses/experimetrics.md",
+      "facts": [
+        {
+          "id": "exp-04-norms-01",
+          "kind": "definition",
+          "fact": "Нормы бывают дескриптивными (что делают люди) и предписывающими (что следует делать). Модель: W = u(a) + φ·η(a) + φᴺ·ηᴺ(a) + φᴱ·δ(a).",
+          "question": "Какие бывают виды норм и как они входят в функцию полезности?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.34"
+        },
+        {
+          "id": "exp-04-norms-02",
+          "kind": "rule",
+          "fact": "Различать нормы и предпочтения важно для политики: например, вытеснение пожертвований субсидиями, гендерное разделение домашнего труда.",
+          "question": "Зачем различать нормы и предпочтения?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.36"
+        },
+        {
+          "id": "exp-04-norms-03",
+          "kind": "definition",
+          "fact": "Cappelen et al. (2007): три идеала справедливости — строгий эгалитаризм (X/2), либертарианство (aᵢqᵢ, своё произведённое) и либеральный эгалитаризм (qᵢ/(qᵢ + qⱼ)·X: за усилия, но не за удачу).",
+          "question": "Какие три идеала справедливости выделяют Cappelen et al. (2007)?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.37"
+        },
+        {
+          "id": "exp-04-norms-04",
+          "kind": "formula",
+          "fact": "Модель: U = δy − ½(y − m_k)², оптимум y = m_k + δ (δ — «премия за эгоизм»); наблюдаемое yᵢ = m_k + δ + ε, ε ~ N(0, σ²).",
+          "question": "Каков оптимум в модели справедливости и как вводится ошибка?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.38–42"
+        },
+        {
+          "id": "exp-04-norms-05",
+          "kind": "mechanics",
+          "fact": "Эконометрическая модель — смесь трёх типов с долями p₁, p₂ и 1 − p₁ − p₂; при y = X выборка цензурирована справа (вклад 1 − Φ).",
+          "question": "Как устроена смесь трёх норм и как учитывается цензурирование?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.38–42"
+        },
+        {
+          "id": "exp-04-norms-06",
+          "kind": "data",
+          "fact": "На симуляции большинство — эгалитаристы, затем либертарианцы; SE доли либеральных эгалитаристов большая. Almås et al. (2025): те же нормы, 65 тыс. человек в 60 странах (Gallup 2018).",
+          "question": "Каков итог оценки норм на симуляции и что показали Almås et al. (2025)?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.43–45"
+        },
+        {
+          "id": "exp-04-norms-07",
+          "kind": "rule",
+          "fact": "Для выявления норм справедливости применяют смесь эгалитаризма, либертарианства и либерального эгалитаризма с нормальной ошибкой и цензурированием при y = X.",
+          "question": "Какую модель использовать, чтобы выяснить нормы справедливости людей?",
+          "source": "Experimetrics Exp 4 (Experimetrics 4 Social Preferences.pdf), p.37–43"
+        }
+      ]
+    }
+  ]
+}

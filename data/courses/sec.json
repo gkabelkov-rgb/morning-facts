@@ -1,0 +1,165 @@
+{
+  "topics": [
+    {
+      "id": "ef-reg-scope",
+      "title": "Marketing Rule: область и реклама",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/sec-marketing-rule.md",
+      "facts": [
+        {
+          "id": "ef-reg-scope-01",
+          "kind": "definition",
+          "fact": "Release IA-5653 вводит единое правило 206(4)-1, заменяющее правило о рекламе (1961) и правило 206(4)-3 о платных привлечениях клиентов (1979); поправлены Form ADV (Item 5) и правило учёта 204-2.",
+          "question": "Какие правила заменяет Marketing Rule 206(4)-1?",
+          "source": "SEC IA-5653 Marketing Rule, p.1"
+        },
+        {
+          "id": "ef-reg-scope-02",
+          "kind": "data",
+          "fact": "Marketing Rule вступило в силу 4 мая 2021 г.; переходный период 18 месяцев — соблюдение с 4 ноября 2022 г. SEC отказалась от предложенного обязательного предварительного одобрения рекламы.",
+          "question": "Когда Marketing Rule вступило в силу и каков переходный период?",
+          "source": "SEC IA-5653 Marketing Rule, p.1, разд. II.K p.252"
+        },
+        {
+          "id": "ef-reg-scope-03",
+          "kind": "condition",
+          "fact": "Правило применяется к адвайзерам, зарегистрированным или обязанным регистрироваться в SEC, и охватывает инвесторов частных фондов.",
+          "question": "К кому применяется Marketing Rule?",
+          "source": "SEC IA-5653 Marketing Rule, p.405, p.412"
+        },
+        {
+          "id": "ef-reg-scope-04",
+          "kind": "definition",
+          "fact": "Advertisement — коммуникация более чем одному лицу (или одному, если содержит гипотетическую доходность), предлагающая услуги адвайзера новым клиентам или инвесторам частного фонда либо новые услуги текущим; также любой оплачиваемый testimonial или endorsement.",
+          "question": "Что считается advertisement по Marketing Rule?",
+          "source": "SEC IA-5653 Marketing Rule, p.412"
+        },
+        {
+          "id": "ef-reg-scope-05",
+          "kind": "condition",
+          "fact": "Исключения из advertisement: экспромтные живые устные коммуникации; обязательные регуляторные документы; гипотетическая доходность по незапрошенному запросу или в one-on-one с инвестором частного фонда.",
+          "question": "Что исключено из определения advertisement?",
+          "source": "SEC IA-5653 Marketing Rule, p.412"
+        },
+        {
+          "id": "ef-reg-scope-06",
+          "kind": "rule",
+          "fact": "Семь общих запретов (a)(1)–(7): неправда или умолчание о существенном факте; утверждения, не подтверждаемые по запросу SEC; вводящие в заблуждение выводы; выгоды без сбалансированного раскрытия рисков; несбалансированные ссылки на рекомендации; несбалансированный выбор доходности и периодов; иное существенное введение в заблуждение.",
+          "question": "Что запрещают семь общих запретов Marketing Rule?",
+          "source": "SEC IA-5653 Marketing Rule, p.405–406"
+        }
+      ]
+    },
+    {
+      "id": "ef-reg-endorse",
+      "title": "Testimonials, endorsements и рейтинги",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/sec-marketing-rule.md",
+      "facts": [
+        {
+          "id": "ef-reg-endorse-01",
+          "kind": "mechanics",
+          "fact": "Testimonials и endorsements требуют ясного раскрытия: клиент ли это, факт оплаты, конфликт интересов и условия вознаграждения (b)(1); разумное основание и письменный договор с промоутером (b)(2).",
+          "question": "Что нужно раскрыть и оформить при testimonial или endorsement?",
+          "source": "SEC IA-5653 Marketing Rule, p.406–409"
+        },
+        {
+          "id": "ef-reg-endorse-02",
+          "kind": "condition",
+          "fact": "Запрещено платить ineligible persons — лицам с дисквалифицирующими событиями за 10 лет (b)(3).",
+          "question": "Кому запрещено платить за endorsement?",
+          "source": "SEC IA-5653 Marketing Rule, p.406–409"
+        },
+        {
+          "id": "ef-reg-endorse-03",
+          "kind": "data",
+          "fact": "De minimis: исключение из ряда требований, если вознаграждение ≤1 000 долл. за 12 месяцев; также исключены сотрудники и аффилированные лица при очевидной связи, брокеры-дилеры (Reg BI) и лица по Rule 506(d).",
+          "question": "Каков порог de minimis для платных endorsements?",
+          "source": "SEC IA-5653 Marketing Rule, p.408–409, p.413"
+        },
+        {
+          "id": "ef-reg-endorse-04",
+          "kind": "condition",
+          "fact": "Third-party ratings: анкета без предрешённого результата; раскрыть дату и период рейтинга, кто составил, оплату.",
+          "question": "Что раскрыть при использовании сторонних рейтингов?",
+          "source": "SEC IA-5653 Marketing Rule, p.409"
+        },
+        {
+          "id": "ef-reg-endorse-05",
+          "kind": "rule",
+          "fact": "Платный привлекатель инвесторов или отзывы: раскрытия + письменный договор + проверка дисквалификации; оговорка — de minimis до 1 000 долл. за 12 месяцев",
+          "question": "Что соблюсти при использовании платного привлекателя инвесторов?",
+          "source": "SEC IA-5653 Marketing Rule, p.406–409, p.413"
+        }
+      ]
+    },
+    {
+      "id": "ef-reg-perf",
+      "title": "Правила показа доходности",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/sec-marketing-rule.md",
+      "facts": [
+        {
+          "id": "ef-reg-perf-01",
+          "kind": "rule",
+          "fact": "Gross-доходность показывается только вместе с net — с равной заметностью, за тот же период и по той же методологии.",
+          "question": "Как можно показывать gross-доходность по Marketing Rule?",
+          "source": "SEC IA-5653 Marketing Rule, p.410"
+        },
+        {
+          "id": "ef-reg-perf-02",
+          "kind": "condition",
+          "fact": "Для всех, кроме частных фондов, доходность показывают за 1, 5 и 10 лет (или с начала), до последнего календарного года; запрещено намекать, что SEC одобрила расчёт.",
+          "question": "За какие периоды показывается доходность и от чего освобождены частные фонды?",
+          "source": "SEC IA-5653 Marketing Rule, p.410"
+        },
+        {
+          "id": "ef-reg-perf-03",
+          "kind": "condition",
+          "fact": "Related performance включает все связанные портфели (исключения — если не завышает); extracted performance допускается только вместе с доходностью всего портфеля или предложением её дать.",
+          "question": "Что требуется для related и extracted performance?",
+          "source": "SEC IA-5653 Marketing Rule, p.410–411"
+        },
+        {
+          "id": "ef-reg-perf-04",
+          "kind": "definition",
+          "fact": "Hypothetical performance — модельные портфели, бэктест, целевые и прогнозные доходности; допускается только с политиками релевантности для аудитории, раскрытием допущений и рисков. Интерактивные инструменты с раскрытиями в определение не входят.",
+          "question": "Что относится к hypothetical performance и при каком условии допускается?",
+          "source": "SEC IA-5653 Marketing Rule, p.411, p.415–417"
+        },
+        {
+          "id": "ef-reg-perf-05",
+          "kind": "condition",
+          "fact": "Predecessor performance допускается, если те же ответственные лица, похожие счета, учтены все аналогичные счета и есть раскрытие.",
+          "question": "Когда можно показывать predecessor performance?",
+          "source": "SEC IA-5653 Marketing Rule, p.411"
+        },
+        {
+          "id": "ef-reg-perf-06",
+          "kind": "rule",
+          "fact": "В презентации для LP с IRR адвайзер США показывает gross и net рядом, тот же период и методику; частные фонды освобождены от 1/5/10 лет.",
+          "question": "Как показать IRR в презентации для LP по Marketing Rule?",
+          "source": "SEC IA-5653 Marketing Rule, p.410"
+        },
+        {
+          "id": "ef-reg-perf-07",
+          "kind": "rule",
+          "fact": "Целевой IRR или мультипликатор в питче — hypothetical performance: нужны политики и раскрытие допущений и рисков; one-on-one с инвестором частного фонда — исключение из рекламы.",
+          "question": "Как квалифицируется целевой IRR фонда в питче?",
+          "source": "SEC IA-5653 Marketing Rule, p.411–412, p.415"
+        },
+        {
+          "id": "ef-reg-perf-08",
+          "kind": "rule",
+          "fact": "Показывая лучшие сделки (cherry-picking), нужно дать extracted performance вместе с доходностью всего фонда.",
+          "question": "Что нужно, если показываются только лучшие сделки?",
+          "source": "SEC IA-5653 Marketing Rule, p.410"
+        },
+        {
+          "id": "ef-reg-perf-09",
+          "kind": "rule",
+          "fact": "Track record команды из прошлого фонда оформляют как predecessor performance: те же люди, похожая стратегия, раскрытие.",
+          "question": "Как показать track record команды из прошлого фонда?",
+          "source": "SEC IA-5653 Marketing Rule, p.411"
+        }
+      ]
+    }
+  ]
+}

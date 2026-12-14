@@ -1,0 +1,172 @@
+{
+  "title": "Утренние факты",
+  "dailyNew": 10,
+  "defaultSplit": "5/5",
+  "feedbackRepo": "gkabelkov-rgb/morning-facts",
+  "feedbackReasons": [
+    {
+      "id": "wrong",
+      "label": "Факт неверный или неточный"
+    },
+    {
+      "id": "unclear-question",
+      "label": "Вопрос непонятный"
+    },
+    {
+      "id": "question-mismatch",
+      "label": "Вопрос не про этот факт"
+    },
+    {
+      "id": "too-hard",
+      "label": "Слишком сложно или перегружено"
+    },
+    {
+      "id": "useless",
+      "label": "Неинтересно или неважно"
+    },
+    {
+      "id": "typo",
+      "label": "Опечатка или формула отображается криво"
+    },
+    {
+      "id": "source",
+      "label": "Неверный источник"
+    },
+    {
+      "id": "other",
+      "label": "Другое"
+    }
+  ],
+  "splits": [
+    {
+      "id": "10/0",
+      "label": "10 / 0",
+      "hint": "только курсы",
+      "weights": {
+        "courses": 10,
+        "econ-finance": 0
+      }
+    },
+    {
+      "id": "5/5",
+      "label": "5 / 5",
+      "hint": "поровну",
+      "weights": {
+        "courses": 5,
+        "econ-finance": 5
+      }
+    },
+    {
+      "id": "0/10",
+      "label": "0 / 10",
+      "hint": "только экон. и финансы",
+      "weights": {
+        "courses": 0,
+        "econ-finance": 10
+      }
+    }
+  ],
+  "tracks": [
+    {
+      "id": "courses",
+      "name": "Курсы",
+      "color": "#2f5d9e",
+      "colorDark": "#7fa8e6",
+      "courses": [
+        {
+          "id": "tv",
+          "title": "ТВ",
+          "file": "data/courses/tv.json"
+        },
+        {
+          "id": "ms",
+          "title": "Матстатистика",
+          "file": "data/courses/ms.json"
+        },
+        {
+          "id": "econ1",
+          "title": "Эконометрика-1",
+          "file": "data/courses/econ1.json"
+        },
+        {
+          "id": "econ2",
+          "title": "Эконометрика-2",
+          "file": "data/courses/econ2.json"
+        },
+        {
+          "id": "articles",
+          "title": "Статьи",
+          "file": "data/courses/articles.json"
+        },
+        {
+          "id": "ml",
+          "title": "ML",
+          "file": "data/courses/ml.json"
+        },
+        {
+          "id": "experimetrics",
+          "title": "Experimetrics",
+          "file": "data/courses/experimetrics.json"
+        }
+      ]
+    },
+    {
+      "id": "econ-finance",
+      "name": "Экономика и финансы",
+      "color": "#7a4fa3",
+      "colorDark": "#c49be8",
+      "courses": [
+        {
+          "id": "macro",
+          "title": "Макроэкономика",
+          "file": "data/courses/macro.json"
+        },
+        {
+          "id": "micro2",
+          "title": "Микроэкономика II",
+          "file": "data/courses/micro2.json"
+        },
+        {
+          "id": "finmarkets",
+          "title": "Финансовые рынки",
+          "file": "data/courses/finmarkets.json"
+        },
+        {
+          "id": "infra",
+          "title": "Инфраструктура финрынка",
+          "file": "data/courses/infra.json"
+        },
+        {
+          "id": "capital",
+          "title": "Привлечение капитала",
+          "file": "data/courses/capital.json"
+        },
+        {
+          "id": "term-sheets",
+          "title": "Term sheets",
+          "file": "data/courses/term-sheets.json"
+        },
+        {
+          "id": "funds",
+          "title": "Венчурные фонды",
+          "file": "data/courses/funds.json"
+        },
+        {
+          "id": "lp-reporting",
+          "title": "LP-отчётность",
+          "file": "data/courses/lp-reporting.json"
+        },
+        {
+          "id": "sec",
+          "title": "Регулирование (SEC)",
+          "file": "data/courses/sec.json"
+        },
+        {
+          "id": "ma-cvc",
+          "title": "Рынок M&A и CVC",
+          "file": "data/courses/ma-cvc.json"
+        }
+      ]
+    }
+  ]
+}

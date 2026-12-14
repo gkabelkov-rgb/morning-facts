@@ -1,15 +1,19 @@
 // Утренние факты — интерфейс. Вся логика расписания и повторения — в logic.js (чистые функции).
 import {
-  TRACKS, TRACK_NAMES, SPLITS, INTERVALS, CLAUDE_HINT,
-  dateKey, isDateKey, addDays, diffDays, indexFacts, ensureDay, rebuildPortion, markRead, answerReview, streak,
+  INTERVALS, REVIEW_LIMIT, CLAUDE_HINT,
+  dateKey, isDateKey, addDays, diffDays, buildProgram, indexFacts, ensureDay, rebuildPortion, markRead, answerReview, streak,
   progressStats, currentTopic, daysToFinish, remainingByTrack, topicStatus, searchFacts,
   buildClaudePrompt, claudeUrl, renderMath, escapeHtml, defaultState, exportState, parseImportedState,
+  setFeedback, markFeedbackSent, clearSentFeedback, feedbackReport, feedbackIssueUrl,
 } from './logic.js';
 
 const STORAGE_KEY = 'morning-facts.v1';
 const $ = (sel, root = document) => root.querySelector(sel);
 
 let index = null;
+let program = null; // { config, errors }
+let TRACKS = [];
+let TRACK_NAMES = {};
 let state = defaultState();
 let storageOk = true;
 let screen = 'today';
@@ -28,11 +32,16 @@ function load() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaultState();
     const res = parseImportedState(raw);
-    return res.ok ? res.state : defaultState();
+    return normalizeSettings(res.ok ? res.state : defaultState(index.defaultSplit));
   } catch {
     storageOk = false;
-    return defaultState();
+    return defaultState(index.defaultSplit);
   }
+}
+/** Пропорция из сохранённого состояния могла исчезнуть из конфига — тогда берём пропорцию по умолчанию. */
+function normalizeSettings(st) {
+  if (!index.splits[st.settings.split]) return { ...st, settings: { ...st.settings, split: index.defaultSplit } };
+  return st;
 }
 function save() {
   try {
@@ -62,22 +71,42 @@ const plural = (n, one, few, many) => {
 const pct = (done, total) => (total ? Math.round((done / total) * 100) : 0);
 
 function factMeta(f) {
-  return `<div class="meta"><span class="chip ${f.track}">${escapeHtml(f.course)}</span><span>${escapeHtml(f.topic)}</span></div>`;
+  return `<div class="meta"><span class="chip ${escapeHtml(f.track)}" data-track="${escapeHtml(f.track)}">${escapeHtml(f.course)}</span><span>${escapeHtml(f.topic)}</span></div>`;
 }
 function claudeBtn(f) {
   return `<button class="btn claude" data-act="claude" data-id="${escapeHtml(f.id)}">Разобрать в Claude</button>`;
 }
+const isHidden = (id) => !!(state.cards[id] && state.cards[id].hidden);
+function feedbackBtn(f) {
+  const fb = state.feedback?.[f.id];
+  const label = isHidden(f.id) ? 'Скрыт · изменить' : fb ? 'Замечание ✎' : 'Что-то не так';
+  return `<button class="btn flag${fb || isHidden(f.id) ? ' on' : ''}" data-act="feedback" data-id="${escapeHtml(f.id)}" aria-label="Что-то не так с этим фактом">⚑ ${label}</button>`;
+}
+function feedbackNote(f) {
+  const fb = state.feedback?.[f.id];
+  if (!fb && !isHidden(f.id)) return '';
+  const labels = Object.fromEntries(program.config.feedbackReasons.map((r) => [r.id, r.label]));
+  const parts = [];
+  if (fb) parts.push(fb.reasons.map((r) => labels[r] || r).concat(fb.comment ? [`«${fb.comment}»`] : []).join('; '));
+  if (isHidden(f.id)) parts.push('факт скрыт');
+  return `<p class="fb-note">⚑ ${escapeHtml(parts.filter(Boolean).join(' · '))}</p>`;
+}
 function factCard(f, { read = false, withRead = false, withQuestion = true } = {}) {
-  return `<article class="card${read ? ' read' : ''}" data-fact="${escapeHtml(f.id)}">
+  const hidden = isHidden(f.id);
+  return `<article class="card${read ? ' read' : ''}${hidden ? ' hidden-fact' : ''}" data-fact="${escapeHtml(f.id)}">
     ${factMeta(f)}
     <p class="fact">${renderMath(f.fact)}</p>
     ${withQuestion ? `<p class="question"><b>Вопрос:</b> ${renderMath(f.question)}</p>` : ''}
     <p class="source">Источник: ${escapeHtml(f.source)}</p>
+    ${feedbackNote(f)}
     <div class="actions">
-      ${withRead ? (read
-        ? '<button class="btn ok" disabled>Прочитано ✓</button>'
-        : `<button class="btn primary" data-act="read" data-id="${escapeHtml(f.id)}">Понятно</button>`) : ''}
+      ${withRead ? (hidden
+        ? '<button class="btn" disabled>Скрыт</button>'
+        : read
+          ? '<button class="btn ok" disabled>Прочитано ✓</button>'
+          : `<button class="btn primary" data-act="read" data-id="${escapeHtml(f.id)}">Понятно</button>`) : ''}
       ${claudeBtn(f)}
+      ${feedbackBtn(f)}
     </div>
   </article>`;
 }
@@ -88,7 +117,8 @@ function renderToday() {
   const day = state.day;
   const newFacts = day.newIds.map((id) => index.byId.get(id)).filter(Boolean);
   const unread = newFacts.filter((f) => !state.cards[f.id]);
-  const reviewFacts = day.reviewIds.map((id) => index.byId.get(id)).filter(Boolean);
+  // факт, скрытый уже после сборки дня, из повторения убирается
+  const reviewFacts = day.reviewIds.map((id) => index.byId.get(id)).filter((f) => f && (!isHidden(f.id) || day.reviewed[f.id]));
   const pending = reviewFacts.filter((f) => !day.reviewed[f.id]);
   const byTrack = TRACKS.map((tr) => newFacts.filter((f) => f.track === tr).length);
 
@@ -99,7 +129,7 @@ function renderToday() {
   if (!newFacts.length) {
     const left = remainingByTrack(index, state.cards);
     html += TRACKS.every((tr) => left[tr] === 0)
-      ? '<div class="empty">Программа пройдена: все факты обоих треков прочитаны. Остаётся повторение.</div>'
+      ? '<div class="empty">Программа пройдена: все факты прочитаны. Остаётся повторение.</div>'
       : '<div class="empty">Новых фактов на сегодня нет. Загляни завтра.</div>';
   } else {
     if (unread.length > 1) html += `<button class="btn wide" data-act="read-all">Отметить все ${unread.length} прочитанными</button>`;
@@ -129,9 +159,10 @@ function renderToday() {
             <button class="btn ok" data-act="remember" data-id="${escapeHtml(f.id)}">Помню</button>
             <button class="btn bad" data-act="forget" data-id="${escapeHtml(f.id)}">Не помню</button>
           </div>
-          <div class="actions" style="margin-top:10px">${claudeBtn(f)}</div>
+          <div class="actions" style="margin-top:10px">${claudeBtn(f)}${feedbackBtn(f)}</div>
         </div>`
-        : `<button class="btn primary wide" data-act="reveal">Показать факт</button>`}
+        : `<button class="btn primary wide" data-act="reveal">Показать факт</button>
+          <div class="actions" style="margin-top:10px">${feedbackBtn(f)}</div>`}
     </article>`;
   }
   $('#screen-today').innerHTML = html;
@@ -142,7 +173,7 @@ function renderProgress() {
   const t = today();
   const stats = progressStats(index, state.cards);
   const left = remainingByTrack(index, state.cards);
-  const days = daysToFinish(left, state.settings.split);
+  const days = daysToFinish(left, state.settings.split, index.splits, index.dailyNew);
   const st = streak(state.activeDates, t);
   const totalDone = TRACKS.reduce((s, tr) => s + stats.tracks[tr].done, 0);
   const total = TRACKS.reduce((s, tr) => s + stats.tracks[tr].total, 0);
@@ -158,20 +189,20 @@ function renderProgress() {
   html += '<h2>Текущая тема</h2>';
   html += '<div class="card"><ul class="rows">' + TRACKS.map((tr) => {
     const cur = currentTopic(index, state.cards, tr);
-    return `<li><div class="row-head"><span><span class="chip ${tr}">${TRACK_NAMES[tr]}</span></span></div>
+    return `<li><div class="row-head"><span><span class="chip ${escapeHtml(tr)}" data-track="${escapeHtml(tr)}">${escapeHtml(TRACK_NAMES[tr])}</span></span></div>
       <div id="current-${tr}">${cur ? `<b>${escapeHtml(cur.course)}</b> · ${escapeHtml(cur.title)}` : 'Трек пройден'}</div></li>`;
   }).join('') + '</ul></div>';
 
   html += '<h2>Треки</h2><div class="card"><ul class="rows">' + TRACKS.map((tr) => {
     const s = stats.tracks[tr];
-    return `<li><div class="row-head"><span>${TRACK_NAMES[tr]}</span><span>${s.done} / ${s.total} · ${pct(s.done, s.total)}%</span></div>
-      <div class="progressbar ${tr === 'courses' ? 'c' : 'e'}"><span style="width:${pct(s.done, s.total)}%"></span></div></li>`;
+    return `<li><div class="row-head"><span>${escapeHtml(TRACK_NAMES[tr])}</span><span>${s.done} / ${s.total} · ${pct(s.done, s.total)}%</span></div>
+      <div class="progressbar" data-track="${escapeHtml(tr)}"><span style="width:${pct(s.done, s.total)}%"></span></div></li>`;
   }).join('') + '</ul></div>';
 
   for (const tr of TRACKS) {
-    html += `<h2>${TRACK_NAMES[tr]}: курсы</h2><div class="card"><ul class="rows">`;
+    html += `<h2>${escapeHtml(TRACK_NAMES[tr])}: курсы</h2><div class="card"><ul class="rows">`;
     html += stats.courses.filter((c) => c.track === tr).map((c) => `<li><div class="row-head"><span>${escapeHtml(c.course)}</span><span>${c.done} / ${c.total} · ${pct(c.done, c.total)}%</span></div>
-      <div class="progressbar ${tr === 'courses' ? 'c' : 'e'}"><span style="width:${pct(c.done, c.total)}%"></span></div></li>`).join('');
+      <div class="progressbar" data-track="${escapeHtml(tr)}"><span style="width:${pct(c.done, c.total)}%"></span></div></li>`).join('');
     html += '</ul></div>';
   }
   $('#screen-progress').innerHTML = html;
@@ -194,7 +225,7 @@ function renderTopics() {
   const open = index.topics.filter((t) => status.get(t.id)?.open).length;
   html += `<p class="lead">Открыто тем: ${open} из ${index.topics.length}. Тема открывается, когда прочитан её первый факт.</p>`;
   for (const tr of TRACKS) {
-    html += `<div class="track-head">${TRACK_NAMES[tr]}</div>`;
+    html += `<div class="track-head">${escapeHtml(TRACK_NAMES[tr])}</div>`;
     let course = null;
     for (const t of index.topics.filter((x) => x.track === tr)) {
       if (t.course !== course) { course = t.course; html += `<h3 class="course-head">${escapeHtml(course)}</h3>`; }
@@ -221,14 +252,30 @@ function fillTopic(details) {
 function renderSettings() {
   const s = state.settings;
   const opt = (name, value, label, hint, checked) => `<label><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}><span>${label}<small>${hint}</small></span></label>`;
+  const n = index.dailyNew;
+  const fbAll = Object.entries(state.feedback || {});
+  const fbNew = fbAll.filter(([, f]) => !f.sent);
+  const hiddenCount = Object.values(state.cards).filter((c) => c.hidden).length;
+  const repo = program.config.feedbackRepo;
   $('#screen-settings').innerHTML = `
-    <fieldset><legend>Новые факты в день</legend>
-      <div class="seg" id="split">
-        ${opt('split', '10/0', '10 / 0', 'только курсы', s.split === '10/0')}
-        ${opt('split', '5/5', '5 / 5', 'поровну', s.split === '5/5')}
-        ${opt('split', '0/10', '0 / 10', 'только экон. и финансы', s.split === '0/10')}
+    <fieldset><legend>Новые факты в день: ${n}</legend>
+      <div class="seg" id="split" style="grid-template-columns: repeat(${Math.min(index.splitList.length, 4)}, 1fr)">
+        ${index.splitList.map((sp) => opt('split', escapeHtml(sp.id), escapeHtml(sp.label), escapeHtml(sp.hint), s.split === sp.id)).join('')}
       </div>
-      <p class="small muted">Первое число — «${TRACK_NAMES.courses}», второе — «${TRACK_NAMES['econ-finance']}». Когда один трек закончится, все 10 фактов пойдут из другого.</p>
+      <p class="small muted">Треки по порядку: ${TRACKS.map((tr) => `«${escapeHtml(TRACK_NAMES[tr])}»`).join(', ')}. Когда трек закончится, его доля перейдёт к остальным.</p>
+    </fieldset>
+    <fieldset><legend>Замечания к фактам</legend>
+      <p class="small" id="fb-summary">Новых замечаний: <b>${fbNew.length}</b>${fbAll.length - fbNew.length ? `, отправленных: ${fbAll.length - fbNew.length}` : ''}. Скрытых фактов: ${hiddenCount}.</p>
+      ${fbNew.length ? `<ul class="fb-list">${fbNew.slice(0, 50).map(([id, f]) => {
+        const fact = index.byId.get(id);
+        return `<li><button class="linklike" data-act="feedback" data-id="${escapeHtml(id)}">${escapeHtml(fact ? `${fact.course} · ${fact.topic}` : id)}</button><br><span class="muted small">${escapeHtml(f.reasons.map((r) => program.config.feedbackReasons.find((x) => x.id === r)?.label || r).join('; '))}${f.comment ? ` — «${escapeHtml(f.comment)}»` : ''}</span></li>`;
+      }).join('')}</ul>` : ''}
+      <div class="stack">
+        ${repo ? `<button class="btn primary" data-act="fb-send" ${fbNew.length ? '' : 'disabled'}>Отправить в GitHub</button>` : ''}
+        <button class="btn" data-act="fb-copy" ${fbNew.length ? '' : 'disabled'}>Скопировать текстом</button>
+        ${fbAll.length - fbNew.length ? '<button class="btn ghost" data-act="fb-clear">Удалить отправленные</button>' : ''}
+      </div>
+      <p class="small muted">Отметить факт — кнопка «⚑ Что-то не так» на карточке. ${repo ? 'Отправка открывает новое обсуждение (issue) в репозитории с программой — по нему правятся файлы фактов.' : ''}</p>
     </fieldset>
     <fieldset><legend>Оформление</legend>
       <div class="seg" id="theme">
@@ -247,7 +294,8 @@ function renderSettings() {
       <p class="small muted">Прогресс хранится только в этом браузере. Экспорт — способ перенести его на другое устройство или сохранить копию.</p>
     </fieldset>
     <fieldset><legend>О программе</legend>
-      <p class="small">Фактов: ${index.facts.length} (курсы — ${index.byTrack.courses.length}, экономика и финансы — ${index.byTrack['econ-finance'].length}). Тем: ${index.topics.length}. Интервалы повторения: ${INTERVALS.join(' → ')} дней, «Не помню» возвращает на 1 день, до 20 повторений в день.</p>
+      <p class="small" id="about">Фактов: ${index.facts.length} (${TRACKS.map((tr) => `${escapeHtml(TRACK_NAMES[tr])} — ${index.byTrack[tr].length}`).join(', ')}). Тем: ${index.topics.length}. Интервалы повторения: ${INTERVALS.join(' → ')} дней, «Не помню» возвращает на 1 день, до ${REVIEW_LIMIT} повторений в день.</p>
+      ${program.errors.length ? `<div class="banner">Ошибки в файлах программы (${program.errors.length}) — эти места пропущены:<br>${program.errors.slice(0, 10).map(escapeHtml).join('<br>')}</div>` : ''}
     </fieldset>`;
 }
 
@@ -331,6 +379,57 @@ function launchClaude(mode) {
   toast(CLAUDE_HINT, 9000);
 }
 
+// ---------- Замечания ----------
+let feedbackFactId = null;
+function openFeedbackDialog(id) {
+  const f = index.byId.get(id);
+  if (!f) return;
+  feedbackFactId = id;
+  const fb = state.feedback?.[id] || { reasons: [], comment: '' };
+  $('#fb-fact-preview').textContent = f.question;
+  $('#fb-reasons').innerHTML = program.config.feedbackReasons.map((r) => `<label class="check"><input type="checkbox" name="fb-reason" value="${escapeHtml(r.id)}" ${fb.reasons.includes(r.id) ? 'checked' : ''}><span>${escapeHtml(r.label)}</span></label>`).join('');
+  $('#fb-comment').value = fb.comment || '';
+  $('#fb-hide').checked = isHidden(id);
+  $('#fb-remove').hidden = !state.feedback?.[id] && !isHidden(id);
+  const dlg = $('#feedback-dialog');
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+}
+function closeFeedbackDialog(action) {
+  const id = feedbackFactId;
+  if (!id) return;
+  const t = today();
+  if (action === 'save') {
+    const reasons = [...document.querySelectorAll('input[name="fb-reason"]:checked')].map((x) => x.value);
+    const comment = $('#fb-comment').value;
+    const hide = $('#fb-hide').checked;
+    if (!reasons.length && !comment.trim() && !hide) { toast('Выбери, что не так, или напиши комментарий'); return; }
+    commit(setFeedback(state, id, { reasons, comment, hide }, t));
+    toast(hide ? 'Замечание сохранено, факт скрыт' : 'Замечание сохранено. Отправить — в «Настройках»');
+  } else if (action === 'remove') {
+    commit(setFeedback(state, id, { reasons: [], comment: '', hide: false }, t));
+    toast('Замечание удалено');
+  }
+  feedbackFactId = null;
+  $('#feedback-dialog').close();
+}
+function sendFeedback(viaGithub) {
+  const rep = feedbackReport(index, state.feedback, true);
+  if (!rep.ids.length) return;
+  const text = `Замечания к фактам из приложения «${program.config.title}» (${rep.ids.length}):\n\n${rep.text}`;
+  try { navigator.clipboard?.writeText(text).catch(() => copyText(text)); } catch { copyText(text); }
+  if (!navigator.clipboard) copyText(text);
+  window.__lastFeedback = { text, ids: rep.ids }; // для смоук-теста
+  if (viaGithub) {
+    const url = feedbackIssueUrl(program.config.feedbackRepo, `Замечания к фактам: ${rep.ids.length} (${today()})`, text);
+    window.__lastFeedback.url = url;
+    window.open(url, '_blank', 'noopener');
+    commit(markFeedbackSent(state, rep.ids));
+    toast('Открыто новое обсуждение на GitHub — проверь текст и нажми «Submit new issue». Текст также скопирован.', 9000);
+  } else {
+    toast('Замечания скопированы в буфер обмена');
+  }
+}
+
 // ---------- События ----------
 function onClick(e) {
   const tab = e.target.closest('[data-screen]');
@@ -359,10 +458,17 @@ function onClick(e) {
       commit(answerReview(state, id, btn.dataset.act === 'remember', t));
       break;
     case 'claude': openClaudeDialog(id); break;
+    case 'feedback': openFeedbackDialog(id); break;
+    case 'fb-save': e.preventDefault(); closeFeedbackDialog('save'); break;
+    case 'fb-remove': e.preventDefault(); closeFeedbackDialog('remove'); break;
+    case 'fb-cancel': e.preventDefault(); feedbackFactId = null; $('#feedback-dialog').close(); break;
+    case 'fb-send': sendFeedback(true); break;
+    case 'fb-copy': sendFeedback(false); break;
+    case 'fb-clear': commit(clearSentFeedback(state)); toast('Отправленные замечания удалены'); break;
     case 'export': doExport(); break;
     case 'reset':
       if (confirm('Удалить весь прогресс в этом браузере? Действие не отменить, если нет экспорта.')) {
-        const fresh = defaultState();
+        const fresh = defaultState(index.defaultSplit);
         fresh.settings = state.settings;
         commit(ensureDay(fresh, index, t));
         toast('Прогресс сброшен');
@@ -391,7 +497,7 @@ function importText(text) {
   const cards = {};
   for (const [id, c] of Object.entries(res.state.cards)) if (index.byId.has(id)) cards[id] = c;
   const dropped = Object.keys(res.state.cards).length - Object.keys(cards).length;
-  let next = { ...res.state, cards };
+  let next = normalizeSettings({ ...res.state, cards });
   if (next.day && next.day.date !== today()) next.day = null;
   if (next.day) {
     next.day.newIds = next.day.newIds.filter((x) => index.byId.has(x));
@@ -405,9 +511,9 @@ function importText(text) {
 window.__importText = importText; // для смоук-теста
 
 function onChange(e) {
-  if (e.target.name === 'split' && SPLITS[e.target.value]) {
+  if (e.target.name === 'split' && index.splits[e.target.value]) {
     commit(rebuildPortion({ ...state, settings: { ...state.settings, split: e.target.value } }, index));
-    toast(`Пропорция ${e.target.value}: порция на сегодня пересобрана`);
+    toast(`Пропорция ${index.splitList.find((x) => x.id === e.target.value).label}: порция на сегодня пересобрана`);
   } else if (e.target.name === 'theme') {
     commit({ ...state, settings: { ...state.settings, theme: e.target.value } });
   } else if (e.target.id === 'import-file' && e.target.files[0]) {
@@ -431,18 +537,58 @@ function onInput(e) {
 }
 
 // ---------- Старт ----------
+const getJson = (url) => fetch(url, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.json(); });
+
+/** Загрузка программы: data/config.json → файлы курсов. Всё содержимое берётся из этих файлов, не из кода. */
+async function loadProgram() {
+  const cfg = await getJson('data/config.json');
+  const files = [...new Set((cfg.tracks || []).flatMap((t) => (t.courses || []).map((c) => c.file)).filter(Boolean))];
+  const loaded = await Promise.all(files.map((f) => getJson(f).then((d) => [f, d]).catch(() => [f, null])));
+  const courseData = Object.fromEntries(loaded.filter(([, d]) => d));
+  return buildProgram(cfg, courseData);
+}
+
+/** Цвета треков из конфига → CSS-переменная --tc (светлая и тёмная тема). */
+function applyTrackColors(cfg) {
+  const safe = (c) => (/^#[0-9a-f]{3,8}$/i.test(c || '') ? c : '');
+  const rules = [];
+  for (const t of cfg.tracks) {
+    const sel = `[data-track="${CSS.escape(t.id)}"]`;
+    const light = safe(t.color);
+    const dark = safe(t.colorDark) || light;
+    if (light) rules.push(`${sel}{--tc:${light}}`);
+    if (dark) {
+      rules.push(`@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) ${sel}{--tc:${dark}}}`);
+      rules.push(`:root[data-theme="dark"] ${sel}{--tc:${dark}}`);
+    }
+  }
+  const el = document.createElement('style');
+  el.textContent = rules.join('\n');
+  document.head.appendChild(el);
+}
+
 async function start() {
   try {
-    const [facts, topics] = await Promise.all([
-      fetch('data/facts.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }),
-      fetch('data/topics.json').then((r) => (r.ok ? r.json() : [])).catch(() => []),
-    ]);
-    index = indexFacts(facts, topics);
+    program = await loadProgram();
+    if (!program.facts.length) throw new Error(program.errors[0] || 'в программе нет фактов');
+    index = indexFacts(program.facts, program.topics, program.config);
+    TRACKS = index.tracks;
+    TRACK_NAMES = index.trackNames;
+    applyTrackColors(program.config);
+    if (program.errors.length) console.warn('Ошибки в файлах программы:', program.errors);
   } catch (err) {
-    $('#screen-today').innerHTML = `<div class="banner">Не удалось загрузить факты (${escapeHtml(String(err.message || err))}). Открой приложение через локальный сервер: <code>python3 -m http.server</code>.</div>`;
+    $('#screen-today').innerHTML = `<div class="banner">Не удалось загрузить программу (${escapeHtml(String(err.message || err))}). Открой приложение через локальный сервер: <code>python3 -m http.server</code>.</div>`;
     return;
   }
   state = load();
+  try {
+    const prev = Number(localStorage.getItem(`${STORAGE_KEY}.size`)) || 0;
+    if (prev && prev !== index.facts.length) {
+      const d = index.facts.length - prev;
+      setTimeout(() => toast(`Программа обновлена: ${d > 0 ? '+' : '−'}${Math.abs(d)} ${plural(Math.abs(d), 'факт', 'факта', 'фактов')}`), 300);
+    }
+    localStorage.setItem(`${STORAGE_KEY}.size`, String(index.facts.length));
+  } catch { /* хранилище недоступно — без уведомления */ }
   state = ensureDay(state, index, today());
   save();
   document.addEventListener('click', onClick);

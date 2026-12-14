@@ -1,12 +1,13 @@
 // Смоук-тест в headless Chrome через DevTools Protocol (без внешних зависимостей).
 // Запуск: node tests/smoke.mjs   (нужны python3 и Google Chrome; путь к Chrome — переменная CHROME)
 import { spawn } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync as writeRaw, readFileSync, rmSync, existsSync, mkdirSync, cpSync, utimesSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const L = await import('../logic.js');
 const HTTP_PORT = 8765 + Math.floor(Math.random() * 200);
 const CDP_PORT = 9322 + Math.floor(Math.random() * 200);
 const CHROME = process.env.CHROME || [
@@ -17,6 +18,14 @@ const SHOTS = process.env.SHOTS || '';
 const BASE = `http://127.0.0.1:${HTTP_PORT}/`;
 const D0 = '2026-12-14';
 const addDays = (k, n) => { const t = new Date(Date.parse(`${k}T00:00:00Z`) + n * 864e5); return t.toISOString().slice(0, 10); };
+// python http.server отдаёт Last-Modified с точностью до секунды: правка в ту же секунду дала бы 304 и старый файл.
+// Поэтому каждая запись сдвигает время изменения вперёд.
+let mtimeShift = 0;
+function writeFileSync(file, data) {
+  writeRaw(file, data);
+  const t = new Date(Date.now() + (mtimeShift += 5) * 1000);
+  utimesSync(file, t, t);
+}
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 let passed = 0;
@@ -27,7 +36,15 @@ function check(name, cond, detail = '') {
 
 // ---------- процессы ----------
 const profile = mkdtempSync(join(tmpdir(), 'mf-chrome-'));
-const server = spawn('python3', ['-m', 'http.server', String(HTTP_PORT), '--bind', '127.0.0.1'], { cwd: ROOT, stdio: 'ignore' });
+// Сайт раздаётся из временной копии — тем же набором файлов, что публикует GitHub Actions.
+// Так проверяется, что набора хватает, и можно править контент «на лету», не трогая репозиторий.
+const SITE = mkdtempSync(join(tmpdir(), 'mf-site-'));
+for (const f of ['index.html', 'app.js', 'logic.js', 'styles.css', 'sw.js', 'manifest.webmanifest']) cpSync(join(ROOT, f), join(SITE, f));
+cpSync(join(ROOT, 'icons'), join(SITE, 'icons'), { recursive: true });
+mkdirSync(join(SITE, 'data'));
+cpSync(join(ROOT, 'data', 'config.json'), join(SITE, 'data', 'config.json'));
+cpSync(join(ROOT, 'data', 'courses'), join(SITE, 'data', 'courses'), { recursive: true });
+const server = spawn('python3', ['-m', 'http.server', String(HTTP_PORT), '--bind', '127.0.0.1'], { cwd: SITE, stdio: 'ignore' });
 const chrome = spawn(CHROME, [
   '--headless=new', `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${profile}`, '--no-first-run',
   '--no-default-browser-check', '--disable-gpu', '--window-size=390,844', 'about:blank',
@@ -36,6 +53,7 @@ function cleanup() {
   try { chrome.kill('SIGKILL'); } catch {}
   try { server.kill('SIGKILL'); } catch {}
   try { rmSync(profile, { recursive: true, force: true }); } catch {}
+  try { rmSync(SITE, { recursive: true, force: true }); } catch {}
 }
 process.on('exit', cleanup);
 
@@ -94,7 +112,11 @@ async function main() {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   // window.open не открывает вкладку, а запоминает адрес; confirm — всегда «да»
   await send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.open = (u) => { window.__opened = u; return null; }; window.confirm = () => true;' });
-  const facts = await (await fetch(`${BASE}data/facts.json`)).json();
+  const readSite = (rel) => JSON.parse(readFileSync(join(SITE, rel), 'utf8'));
+  const cfg = readSite('data/config.json');
+  const files = cfg.tracks.flatMap((t) => t.courses.map((c) => c.file));
+  const program = L.buildProgram(cfg, Object.fromEntries(files.map((f) => [f, readSite(f)])));
+  const facts = program.facts;
   const byId = new Map(facts.map((f) => [f.id, f]));
   const track = (t) => facts.filter((f) => f.track === t).sort((a, b) => a.order - b.order);
   const C = track('courses'); const E = track('econ-finance');
@@ -237,7 +259,7 @@ async function main() {
   // факт с максимальным контекстом: проверка лимита на реальной теме
   const bigTopic = [...facts.reduce((m, f) => m.set(f.topicId, (m.get(f.topicId) || 0) + f.fact.length), new Map())].sort((a, b) => b[1] - a[1])[0][0];
   const bigFact = facts.find((f) => f.topicId === bigTopic);
-  const len = await ev(`import('./logic.js').then(L => fetch('data/facts.json').then(r => r.json()).then(fs => { const f = fs.find(x => x.id === ${JSON.stringify(bigFact.id)}); return L.buildClaudePrompt(f, fs.filter(x => x.topicId === f.topicId), 'text').length; }))`);
+  const len = L.buildClaudePrompt(bigFact, facts.filter((x) => x.topicId === bigFact.topicId), 'text').length;
   check(`самая объёмная тема (${bigTopic}): промпт обрезан до ≤ 12 000`, len <= 12000, `(${len})`);
 
   console.log('8. Темы и поиск');
@@ -262,10 +284,85 @@ async function main() {
   await click('[data-screen="settings"]');
   await click('input[name="theme"][value="auto"]');
 
-  console.log('10. Офлайн (service worker)');
+  console.log('10. «Что-то не так»: замечания к фактам');
+  const DF = addDays(D6, 10);
+  await open(`?nosw&date=${DF}`);
+  const [fa, fb] = (await newCards()).map((c) => c.id);
+  await click(`#new-list [data-fact="${fa}"] [data-act="feedback"]`);
+  check('открыт выбор причины', await ev('document.querySelector("#feedback-dialog").open'));
+  check('причины взяты из config.json', (await ev('document.querySelectorAll("#fb-reasons input").length')) === cfg.feedbackReasons.length);
+  await click('[data-act="fb-save"]');
+  check('пустое замечание не сохраняется, окно остаётся', (await ev('document.querySelector("#feedback-dialog").open')) && !(await state()).feedback?.[fa]);
+  await click('#fb-reasons input[value="wrong"]');
+  await click('#fb-reasons input[value="typo"]');
+  await ev('document.querySelector("#fb-comment").value = "в формуле перепутаны индексы"');
+  await click('[data-act="fb-save"]');
+  st = await state();
+  check('замечание сохранено: две причины и комментарий', JSON.stringify(st.feedback[fa].reasons) === '["wrong","typo"]' && st.feedback[fa].comment === 'в формуле перепутаны индексы' && !st.feedback[fa].sent);
+  check('окно закрыто, на карточке пометка', !(await ev('document.querySelector("#feedback-dialog").open')) && (await ev(`document.querySelector('[data-fact="${fa}"] .fb-note').textContent`)).includes('Факт неверный'));
+  check('факт с замечанием по-прежнему можно прочитать', await ev(`!!document.querySelector('[data-fact="${fa}"] [data-act="read"]')`));
+  await shot('05-feedback-note');
+  await click(`#new-list [data-fact="${fb}"] [data-act="feedback"]`);
+  await click('#fb-reasons input[value="useless"]');
+  await click('#fb-hide');
+  await shot('06-feedback-dialog');
+  await click('[data-act="fb-save"]');
+  st = await state();
+  check('«Больше не показывать»: факт скрыт', st.cards[fb]?.hidden === true && (await ev(`document.querySelector('[data-fact="${fb}"]').classList.contains('hidden-fact')`)));
+  await open(`?nosw&date=${addDays(DF, 1)}`);
+  st = await state();
+  check('скрытый факт не приходит ни новым, ни в повторении', !st.day.newIds.includes(fb) && !st.day.reviewIds.includes(fb));
+  check('на вопросе повторения есть «Что-то не так» до показа ответа', await ev('!!document.querySelector(".review [data-act=feedback]") && !document.querySelector(".review .answer")'));
+  await click('[data-screen="settings"]');
+  check('в настройках — 2 новых замечания', (await ev('document.querySelector("#fb-summary").textContent')).includes('Новых замечаний: 2'));
+  await ev('window.__opened = null');
+  await click('[data-act="fb-send"]');
+  const sent = await ev('({ opened: window.__opened, fb: window.__lastFeedback })');
+  const issue = sent.opened ? new URL(sent.opened) : null;
+  check('«Отправить в GitHub» открывает новое issue в репозитории из конфига', issue && issue.href.startsWith(`https://github.com/${cfg.feedbackRepo}/issues/new?`));
+  check('в issue — id фактов, причины, комментарий и текст факта', issue && [fa, fb, 'Факт неверный', 'перепутаны индексы', byId.get(fa).fact].every((x) => issue.searchParams.get('body').includes(x)));
+  st = await state();
+  check('отправленные замечания помечены', st.feedback[fa].sent && st.feedback[fb].sent);
+  await click(`.fb-list [data-id="${fb}"]`).catch(() => null);
+  await ev(`document.querySelector('[data-act="feedback"][data-id="${fb}"]') || null`);
+  // вернуть скрытый факт: через окно замечания (открываем программно — в списке остались только новые)
+  await ev(`(() => { const b = document.createElement('button'); b.dataset.act = 'feedback'; b.dataset.id = ${JSON.stringify(fb)}; document.body.appendChild(b); b.click(); b.remove(); })()`);
+  check('для скрытого факта есть «Убрать замечание и вернуть факт»', await ev('!document.querySelector("#fb-remove").hidden && document.querySelector("#fb-hide").checked'));
+  await click('[data-act="fb-remove"]');
+  st = await state();
+  check('факт возвращён в программу', !st.cards[fb] && !st.feedback[fb]);
+  await click('[data-act="fb-clear"]');
+  check('«Удалить отправленные» чистит список', Object.keys((await state()).feedback).length === 0);
+
+  console.log('11. Обновление контента без обновления приложения');
+  const firstCourse = cfg.tracks[0].courses[0].file;
+  const data = readSite(firstCourse);
+  data.topics[0].facts[0].fact = 'Изменённый текст факта для проверки обновления.';
+  data.topics[0].facts.push({ id: 'smoke-new-fact', fact: 'Новый факт, добавленный правкой файла курса.', question: 'Что добавлено?', source: 'smoke, p.1' });
+  writeFileSync(join(SITE, firstCourse), JSON.stringify(data));
+  const cfg2 = readSite('data/config.json');
+  cfg2.tracks[0].name = 'Учебные курсы';
+  writeFileSync(join(SITE, 'data/config.json'), JSON.stringify(cfg2));
+  await open(`?nosw&date=${addDays(DF, 1)}`);
+  await sleep(500);
+  check('уведомление «Программа обновлена: +1 факт»', (await ev('document.querySelector("#toast").textContent')).includes('+1 факт'));
+  await click('[data-screen="settings"]');
+  check('название трека взято из нового конфига', (await ev('document.querySelector("#about").textContent')).includes('Учебные курсы'));
+  await click('[data-screen="topics"]');
+  await ev(`(() => { const i = document.querySelector('#topic-search'); i.value = 'Изменённый текст факта'; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await sleep(400);
+  check('исправленный текст факта виден, прогресс по нему сохранён', (await ev('document.querySelector("#search-count").textContent')).includes('1'));
+  writeFileSync(join(SITE, firstCourse), '{ сломанный json');
+  await open(`?nosw&date=${addDays(DF, 1)}`);
+  await click('[data-screen="settings"]');
+  const brokenText = await ev('document.querySelector("#screen-settings").textContent');
+  check('битый файл курса: приложение работает, ошибка видна в настройках', brokenText.includes('Ошибки в файлах программы'), brokenText.slice(-300));
+  writeFileSync(join(SITE, firstCourse), JSON.stringify(data));
+
+  console.log('12. Офлайн (service worker)');
   await open(`?date=${D0}`);
-  const swOk = await ev('navigator.serviceWorker.ready.then(() => caches.keys()).then(async k => { const c = await caches.open(k[0]); return !!(await c.match("data/facts.json")); })');
-  check('service worker установлен, facts.json в кэше', swOk === true);
+  const swOk = await ev(`navigator.serviceWorker.ready.then(() => caches.keys()).then(async k => { const c = await caches.open(k[0]); return !!(await c.match("data/config.json")) && !!(await c.match(${JSON.stringify(files[files.length - 1])})); })`);
+  check('service worker установлен, конфиг и файлы курсов в кэше', swOk === true);
   await open(`?date=${D0}`); // страница под контролем SW
   await send('Network.enable');
   await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });

@@ -1,0 +1,991 @@
+{
+  "topics": [
+    {
+      "id": "ef-ts-valuation",
+      "title": "Оценка, цена акции и fully diluted",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-valuation-01",
+          "kind": "formula",
+          "fact": "Цена акции раунда = pre-money оценка / число акций до сделки (fully diluted). Post-money = pre-money + инвестиции.",
+          "question": "Как считаются цена акции раунда и post-money оценка?",
+          "source": "Annotated Term Sheet (Грайвер), p.18–19"
+        },
+        {
+          "id": "ef-ts-valuation-02",
+          "kind": "formula",
+          "fact": "Доля инвестора = инвестиции / post-money. Пример: 2 млн инвестиций при pre-money 3 млн дают 2/5 = 40%; при 1,5 млн акций цена акции 2 за штуку, выпускается 1 млн новых акций.",
+          "question": "Чему равна доля инвестора и как её посчитать на примере 2 млн в pre-money 3 млн?",
+          "source": "Annotated Term Sheet (Грайвер), p.18–19"
+        },
+        {
+          "id": "ef-ts-valuation-03",
+          "kind": "definition",
+          "fact": "Fully diluted в BVCA — выпущенные акции плюс пул ESOP плюс опционы, варранты и конвертируемые инструменты. Цена акции по BVCA = pre-money / число акций fully diluted до закрытия.",
+          "question": "Что входит в число акций fully diluted по BVCA и как от него зависит цена акции?",
+          "source": "BVCA Guide to VC Term Sheets, p.9"
+        },
+        {
+          "id": "ef-ts-valuation-04",
+          "kind": "pitfall",
+          "fact": "«Fully diluted» трактуется по-разному: в term sheet нужно договориться, включается ли в расчёт увеличение пула опционов.",
+          "question": "Что нужно согласовать, говоря о fully diluted в term sheet?",
+          "source": "Annotated Term Sheet (Грайвер), p.19–20"
+        },
+        {
+          "id": "ef-ts-valuation-05",
+          "kind": "mechanics",
+          "fact": "Пример BVCA (seed NewCo): pre-money £200 000 и инвестиции £200 000 дают 100 акций «A» по £2 000; с пулом 20 акций fully diluted равно 220 акциям, post-money £440 000 fully diluted и £400 000 undiluted.",
+          "question": "Как в примере BVCA различаются post-money fully diluted и undiluted?",
+          "source": "BVCA Guide to VC Term Sheets, p.8–9"
+        },
+        {
+          "id": "ef-ts-valuation-06",
+          "kind": "definition",
+          "fact": "Капитализация «as-converted» — все акции плюс опционы, варранты и конвертируемые инструменты, как если бы они были конвертированы.",
+          "question": "Что такое капитализация as-converted?",
+          "source": "Thompson, Basics of the Term Sheet, p.2"
+        },
+        {
+          "id": "ef-ts-valuation-07",
+          "kind": "mechanics",
+          "fact": "Пример Deacons: pre-money AUD 7,5 млн и инвестиции AUD 5 млн дают доле VC 5/(7,5+5) = 40%; фаундеры 55%, ESOP 5% fully diluted.",
+          "question": "Как проверить долю VC 40% в примере Deacons?",
+          "source": "Deacons, Draft Series A Term Sheet (Австралия), p.1"
+        },
+        {
+          "id": "ef-ts-valuation-08",
+          "kind": "rule",
+          "fact": "Расчёт доли инвестора: pre-money + инвестиции = post-money, доля = инвестиции / post-money, fully diluted. Пул опционов до раунда снижает фактический pre-money фаундеров.",
+          "question": "Как считать долю инвестора и что с ней делает пул, созданный до раунда?",
+          "source": "Annotated Term Sheet (Грайвер), p.18–20; Deacons p.1; Passion p.1"
+        },
+        {
+          "id": "ef-ts-valuation-09",
+          "kind": "pitfall",
+          "fact": "Поздние раунды хотят условий не хуже, чем у ранних, поэтому условия ранних серий задают ориентир для следующих.",
+          "question": "Чего хотят инвесторы поздних раундов в отношении условий?",
+          "source": "Thompson, Basics of the Term Sheet, p.2"
+        },
+        {
+          "id": "ef-ts-valuation-10",
+          "kind": "mechanics",
+          "fact": "Каждый раунд выпускается как новая серия preferred (A, B…), потому что у раундов разные оценка и риск.",
+          "question": "Почему каждый раунд оформляется новой серией акций?",
+          "source": "BVCA Guide to VC Term Sheets, p.9"
+        },
+        {
+          "id": "ef-ts-valuation-11",
+          "kind": "mechanics",
+          "fact": "В Series A term sheet BVCA pre-money берётся fully diluted с учётом расширения пула до раунда.",
+          "question": "Как в примере Series A по BVCA определяется fully diluted pre-money?",
+          "source": "BVCA Guide to VC Term Sheets, p.36–37"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-pool",
+      "title": "Пул опционов (ESOP)",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-pool-01",
+          "kind": "mechanics",
+          "fact": "Пул опционов выделяется из доли учредителей: он занижает реальную оценку и размывает только фаундеров, а нераспределённые опционы аннулируются при выходе.",
+          "question": "Кого размывает пул опционов, созданный до раунда?",
+          "source": "Annotated Term Sheet (Грайвер), p.21"
+        },
+        {
+          "id": "ef-ts-pool-02",
+          "kind": "rule",
+          "fact": "Размер пула снижают через план найма на 12–18 месяцев вперёд: пул должен покрывать только запланированные гранты.",
+          "question": "Как обосновать меньший размер пула опционов?",
+          "source": "Annotated Term Sheet (Грайвер), p.22"
+        },
+        {
+          "id": "ef-ts-pool-03",
+          "kind": "data",
+          "fact": "Ориентиры грантов (Кремниевая долина): CEO 5–10%, VP 1–2%, независимый директор 1%, директор 0,4–1,25%, lead engineer 0,5–1%, senior 0,33–0,66%, junior 0,2–0,33%.",
+          "question": "Какие доли опционов ориентировочно выдают CEO, VP и инженерам?",
+          "source": "Annotated Term Sheet (Грайвер), p.22"
+        },
+        {
+          "id": "ef-ts-pool-04",
+          "kind": "rule",
+          "fact": "Если фаундер сам CEO, пул можно сократить не менее чем на 5 п.п., поскольку долю CEO закрывает его собственный пакет.",
+          "question": "На сколько можно сократить пул, если фаундер — CEO?",
+          "source": "Annotated Term Sheet (Грайвер), p.23"
+        },
+        {
+          "id": "ef-ts-pool-05",
+          "kind": "data",
+          "fact": "BVCA: ESOP составляет 10–20% капитала; он создаётся вне согласия инвесторов, фаундеры часто исключены из участия.",
+          "question": "Какой размер ESOP типичен по BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.22"
+        },
+        {
+          "id": "ef-ts-pool-06",
+          "kind": "data",
+          "fact": "Seed-образец Passion: option pool не менее 10% после раунда, создаётся до инвестиций, поэтому доля инвестора считается fully diluted (pre-money option pool shuffle).",
+          "question": "Какой пул и как создаёт seed-образец Passion Capital?",
+          "source": "Passion Capital Plain English Term Sheet, p.1"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-tranches",
+      "title": "Транши, майлстоуны и ratchet оценки",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-bvca-guide.md",
+      "facts": [
+        {
+          "id": "ef-ts-tranches-01",
+          "kind": "mechanics",
+          "fact": "Транши по промежуточным целям — хедж риска инвестора; недостижение целей может усиливать права инвестора.",
+          "question": "Зачем инвестору транши по майлстоунам?",
+          "source": "Annotated Term Sheet (Грайвер), p.14–15"
+        },
+        {
+          "id": "ef-ts-tranches-02",
+          "kind": "mechanics",
+          "fact": "В BVCA транши по майлстоунам фиксируются в Subscription Agreement; в примере Series A транш — право инвесторов, и совет может «вызвать» его после майлстоуна.",
+          "question": "Где фиксируются транши по BVCA и кто вызывает транш?",
+          "source": "BVCA Guide to VC Term Sheets, p.9–10, p.36"
+        },
+        {
+          "id": "ef-ts-tranches-03",
+          "kind": "mechanics",
+          "fact": "Ratchet (в т.ч. exit ratchet) в BVCA — мост между разными оценками фонда и фаундеров или бонус фаундерам; налоговая конструкция сложна.",
+          "question": "Для чего в BVCA служит ratchet оценки?",
+          "source": "BVCA Guide to VC Term Sheets, p.9–10"
+        },
+        {
+          "id": "ef-ts-tranches-04",
+          "kind": "mechanics",
+          "fact": "Deacons: транши AUD 2,5 млн при закрытии и AUD 2,5 млн по майлстоунам; закрытие требует минимального финансирования AUD 5 млн.",
+          "question": "Как разбит транш в образце Deacons?",
+          "source": "Deacons, Draft Series A Term Sheet (Австралия), p.1"
+        },
+        {
+          "id": "ef-ts-tranches-05",
+          "kind": "rule",
+          "fact": "При разрыве в оценке между фондом и фаундерами применяют транши, майлстоуны или ratchet (exit ratchet) с учётом налогов и конфликта интересов.",
+          "question": "Что применять, если оценки фонда и фаундеров расходятся?",
+          "source": "BVCA Guide to VC Term Sheets, p.9–10"
+        },
+        {
+          "id": "ef-ts-tranches-06",
+          "kind": "mechanics",
+          "fact": "Board «flip» — переход контроля над советом к инвестору при недостижении майлстоунов.",
+          "question": "Что такое board flip?",
+          "source": "Thompson, Basics of the Term Sheet, p.4"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-dividends",
+      "title": "Дивиденды",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-dividends-01",
+          "kind": "definition",
+          "fact": "Варианты дивидендов в term sheet: только вместе с обыкновенными, некумулятивные по ставке при объявлении советом либо кумулятивные 6–10% годовых.",
+          "question": "Какие варианты дивидендов бывают в term sheet по Грайверу?",
+          "source": "Annotated Term Sheet (Грайвер), раздел «Дивиденды», p.24–25"
+        },
+        {
+          "id": "ef-ts-dividends-02",
+          "kind": "data",
+          "fact": "Кумулятивные дивиденды редки в Кремниевой долине и чаще встречаются у фондов Восточного побережья (США).",
+          "question": "Где чаще встречаются кумулятивные дивиденды?",
+          "source": "Annotated Term Sheet (Грайвер), p.24–25"
+        },
+        {
+          "id": "ef-ts-dividends-03",
+          "kind": "pitfall",
+          "fact": "Накопленные дивиденды — пассив компании, ухудшают заёмную способность; нужно предусмотреть возможность отказа от них.",
+          "question": "Чем опасны накопленные дивиденды для компании?",
+          "source": "Annotated Term Sheet (Грайвер), p.26"
+        },
+        {
+          "id": "ef-ts-dividends-04",
+          "kind": "mechanics",
+          "fact": "В BVCA кумулятивный преференциальный дивиденд — процент от цены акции; он копится до выхода и фактически блокирует дивиденды остальным; возможны участие в обычных дивидендах и escalating dividends при отсутствии выхода.",
+          "question": "Как BVCA описывает кумулятивный дивиденд и его эффект?",
+          "source": "BVCA Guide to VC Term Sheets, p.10–11"
+        },
+        {
+          "id": "ef-ts-dividends-05",
+          "kind": "mechanics",
+          "fact": "Кумулятивные дивиденды добавляются к ликвидационной преференции.",
+          "question": "Как кумулятивный дивиденд связан с ликвидационной преференцией по Thompson?",
+          "source": "Thompson, Basics of the Term Sheet, p.2"
+        },
+        {
+          "id": "ef-ts-dividends-06",
+          "kind": "data",
+          "fact": "Образец Sherman (США): дивиденд 8% кумулятивный; Deacons (Австралия): 10% кумулятивный, выплачивается при погашении или выкупе, плюс участие в обычных дивидендах as-converted.",
+          "question": "Какие кумулятивные ставки заданы в образцах Sherman и Deacons?",
+          "source": "Sherman, Anatomy of a Term Sheet, p.10; Deacons, Draft Series A Term Sheet (Австралия), p.1"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-liqpref",
+      "title": "Ликвидационная преференция",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-liqpref-01",
+          "kind": "definition",
+          "fact": "Ликвидационная преференция определяет порядок выплат при выходе. Варианты в term sheet: non-participating, fully participating, participating с капом.",
+          "question": "Какие три варианта ликвидационной преференции различают у Грайвера?",
+          "source": "Annotated Term Sheet (Грайвер), p.26–27"
+        },
+        {
+          "id": "ef-ts-liqpref-02",
+          "kind": "mechanics",
+          "fact": "Fully participating: инвестор сначала получает преференцию, затем делит остаток с обыкновенными pro rata. Simple participating (BVCA): сначала catch-up ordinary до оплаченной суммы, затем pro rata.",
+          "question": "Чем fully participating отличается от simple participating по BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.11–12"
+        },
+        {
+          "id": "ef-ts-liqpref-03",
+          "kind": "formula",
+          "fact": "Non-participating: инвестор получает max(преференция; доля × цена продажи), то есть либо возврат вложенного, либо конвертация. Пример Passion: 1x non-participating — большее из суммы инвестиций и доли × цены продажи.",
+          "question": "Сколько получает держатель 1x non-participating преференции?",
+          "source": "Passion Capital Plain English Term Sheet, p.2"
+        },
+        {
+          "id": "ef-ts-liqpref-04",
+          "kind": "formula",
+          "fact": "Participating: выплата = преференция + доля × (цена продажи − преференция). Participating с капом: выплата ограничена кратностью (например 2x или 3x вложенного), выше капа выгоднее конвертировать.",
+          "question": "Как считается выплата participating преференции и что даёт кап?",
+          "source": "Annotated Term Sheet (Грайвер), p.35–37"
+        },
+        {
+          "id": "ef-ts-liqpref-05",
+          "kind": "mechanics",
+          "fact": "Пример Грайвера (5 млн за 1/3, продажа за 20 млн), participating: преференция 5 + 5 = 10 млн (2 за акцию), обыкновенные 10 млн (1 за акцию).",
+          "question": "Сколько получат стороны при participating в примере продажи за 20 млн?",
+          "source": "Annotated Term Sheet (Грайвер), p.35–37"
+        },
+        {
+          "id": "ef-ts-liqpref-06",
+          "kind": "mechanics",
+          "fact": "Тот же пример, non-participating: без конвертации инвестор получает 5, остальные 15; выгоднее конвертировать — 6,67 и 13,33 (1,33 на акцию всем).",
+          "question": "Когда non-participating инвестору выгодно конвертировать и что он получит в примере?",
+          "source": "Annotated Term Sheet (Грайвер), p.35–37"
+        },
+        {
+          "id": "ef-ts-liqpref-07",
+          "kind": "mechanics",
+          "fact": "Тот же пример, participating с капом 2x: при продаже за 20 млн инвестор получает 10 (остальные 10), при 25 — 10 (остальные 15), при 30 — 10 (остальные 20); выше 30 млн выгоднее конвертировать.",
+          "question": "Как ведёт себя выплата participating с капом 2x при росте цены продажи?",
+          "source": "Annotated Term Sheet (Грайвер), p.35–37"
+        },
+        {
+          "id": "ef-ts-liqpref-08",
+          "kind": "definition",
+          "fact": "Deemed liquidation: слияние, продажа контроля или активов, после которой прежние акционеры не владеют большинством. IPO обычно не считается ликвидацией; escrow не уменьшает право на преференцию.",
+          "question": "Что считается deemed liquidation и как к нему относятся IPO и escrow?",
+          "source": "Annotated Term Sheet (Грайвер), p.28–29"
+        },
+        {
+          "id": "ef-ts-liqpref-09",
+          "kind": "definition",
+          "fact": "Deemed liquidation по BVCA: M&A, смена контроля, продажа активов, иногда IPO. По Sherman — продажа более 50% голосов; по Deacons — ликвидация, продажа активов или контроля, слияние, выкуп более 50%.",
+          "question": "Какие события BVCA, Sherman и Deacons считают deemed liquidation?",
+          "source": "BVCA Guide to VC Term Sheets, p.11–12; Sherman, Anatomy of a Term Sheet, p.10; Deacons, Draft Series A Term Sheet (Австралия), p.2"
+        },
+        {
+          "id": "ef-ts-liqpref-10",
+          "kind": "mechanics",
+          "fact": "Пример BVCA (инвестор 50%, университет 25%, фаундер 25%): при выходе £200k без преференции инвестору £100k, при 1x и 2x — £200k (всё); при £1 млн без преференции £500k, 1x — £600k (200k + 400k), 2x — £700k (400k + 300k).",
+          "question": "Сколько получит инвестор при выходе £1 млн без преференции, с 1x и с 2x по примеру BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.12"
+        },
+        {
+          "id": "ef-ts-liqpref-11",
+          "kind": "pitfall",
+          "fact": "При малом выходе вся выручка уходит инвестору: в примере BVCA при £200k преференция 1x или 2x забирает всё.",
+          "question": "Что происходит с выручкой при малом выходе и преференции 1x?",
+          "source": "BVCA Guide to VC Term Sheets, p.11–12"
+        },
+        {
+          "id": "ef-ts-liqpref-12",
+          "kind": "data",
+          "fact": "Кратность преференции обычно 1x; на «рынке покупателя» она доходит до 3–5x (Thompson). Participating preferred делит остаток pro rata.",
+          "question": "Какова обычная кратность ликвидационной преференции?",
+          "source": "Thompson, Basics of the Term Sheet, p.3"
+        },
+        {
+          "id": "ef-ts-liqpref-13",
+          "kind": "mechanics",
+          "fact": "Образец Sherman: преференция = цена + объявленные дивиденды, затем participating с капом 3x цены; deemed liquidation при продаже более 50% голосов.",
+          "question": "Как устроена преференция в образце Sherman?",
+          "source": "Sherman, Anatomy of a Term Sheet, p.10"
+        },
+        {
+          "id": "ef-ts-liqpref-14",
+          "kind": "mechanics",
+          "fact": "Series A BVCA: преференция • × цена + дивиденды, затем catch-up ordinary, затем participation pro rata; Qualified Sale — не менее • × цены или IRR •%.",
+          "question": "Каков порядок выплат в примере Series A по BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.43"
+        },
+        {
+          "id": "ef-ts-liqpref-15",
+          "kind": "mechanics",
+          "fact": "Deacons: сначала Series A до возврата вложенного, затем ordinary до оплаченного капитала, затем pro rata as-converted (participating); опции — без catch-up или с капом на участие.",
+          "question": "Каков порядок выплат при ликвидации в образце Deacons?",
+          "source": "Deacons, Draft Series A Term Sheet (Австралия), p.2"
+        },
+        {
+          "id": "ef-ts-liqpref-16",
+          "kind": "mechanics",
+          "fact": "В новых раундах старшинство новых серий либо pari passu со старыми.",
+          "question": "Какие варианты старшинства возможны для новых серий?",
+          "source": "Annotated Term Sheet (Грайвер), p.38"
+        },
+        {
+          "id": "ef-ts-liqpref-17",
+          "kind": "rule",
+          "fact": "Чтобы ограничить participating для фаундеров, применяют кап (например 3x) или catch-up ordinary.",
+          "question": "Как ограничить participating преференцию в пользу фаундеров?",
+          "source": "Sherman, Anatomy of a Term Sheet, p.10; BVCA Guide to VC Term Sheets, p.43"
+        },
+        {
+          "id": "ef-ts-liqpref-18",
+          "kind": "rule",
+          "fact": "Для выбора типа преференции сравнивают payout при разных ценах выхода: participating, non-participating, cap; non-participating инвестор конвертирует при высокой цене.",
+          "question": "Как выбирать между типами ликвидационной преференции?",
+          "source": "Annotated Term Sheet (Грайвер), p.35–37"
+        },
+        {
+          "id": "ef-ts-liqpref-19",
+          "kind": "data",
+          "fact": "США 2014–2020 (WSGR/F&W): participating — 26% сделок в 2014 и 12% в 2020; participating с капом 1,5–3x — 4–9%.",
+          "question": "Как изменилась доля participating преференций в США в 2014–2020?",
+          "source": "Annotated Term Sheet (Грайвер), p.34–35"
+        },
+        {
+          "id": "ef-ts-liqpref-20",
+          "kind": "data",
+          "fact": "США 2014–2020: старшинство (senior) привилегий — 31–40% сделок; многократные привилегии — 0–18% (в Q4 2020 — 30%), кратность в основном от выше 1x до 2x.",
+          "question": "Насколько распространены senior и многократные привилегии в США?",
+          "source": "Annotated Term Sheet (Грайвер), p.29–31"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-conversion",
+      "title": "Конвертация и Qualified IPO",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-conversion-01",
+          "kind": "mechanics",
+          "fact": "Опциональная конвертация 1:1 в обыкновенные доступна держателю в любой момент (Грайвер, BVCA).",
+          "question": "Как работает опциональная конвертация преференциальных акций?",
+          "source": "Annotated Term Sheet (Грайвер), p.42; BVCA Guide to VC Term Sheets, p.13–14"
+        },
+        {
+          "id": "ef-ts-conversion-02",
+          "kind": "mechanics",
+          "fact": "Автоконвертация при Qualified IPO: порог цены обычно 5x цены раунда на ранних стадиях и не более 3x на поздних; альтернатива — голосование преференциальных (часто 75%).",
+          "question": "Каковы пороги автоконвертации при Qualified IPO у Грайвера?",
+          "source": "Annotated Term Sheet (Грайвер), p.43–45"
+        },
+        {
+          "id": "ef-ts-conversion-03",
+          "kind": "definition",
+          "fact": "Qualified IPO (BVCA) — размещение на бирже с андеррайтером, минимальными оценкой и объёмом; при нём происходит автоматическая конвертация.",
+          "question": "Какие признаки у Qualified IPO по BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.13–14"
+        },
+        {
+          "id": "ef-ts-conversion-04",
+          "kind": "data",
+          "fact": "Образец Sherman: автоконвертация при IPO не менее 3 за акцию и не менее 10 млн размещения либо по голосам двух третей серии.",
+          "question": "При каких условиях автоконвертация в образце Sherman?",
+          "source": "Sherman, Anatomy of a Term Sheet, p.10"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-antidilution",
+      "title": "Анти-размытие: weighted average и full ratchet",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-antidilution-01",
+          "kind": "formula",
+          "fact": "Weighted average: CP₂ = CP₁ × (A + B) / (A + C). A — акции в обращении до выпуска, B — деньги нового выпуска / CP₁, C — фактически выпущенные акции.",
+          "question": "По какой формуле рассчитывается новая цена конвертации при weighted average?",
+          "source": "Annotated Term Sheet (Грайвер), p.45–46, p.49–50"
+        },
+        {
+          "id": "ef-ts-antidilution-02",
+          "kind": "formula",
+          "fact": "Версия Demmler (NVCA): CP₂ = CP₁ · (A + B) / (A + C); A — акции fully diluted до выпуска (без конвертируемых в этом раунде), B — деньги раунда / CP₁, C — фактически выпущенные акции.",
+          "question": "Как определяется A в формуле NVCA по Demmler?",
+          "source": "Demmler, Ratchets-Dilutions, p.1"
+        },
+        {
+          "id": "ef-ts-antidilution-03",
+          "kind": "definition",
+          "fact": "Broad-based weighted average: A включает обыкновенные, преференциальные as-converted, выпущенные опционы, резерв пула и варранты — это стандарт. Narrow-based: A включает только определённые серии или обыкновенные, что выгоднее инвестору.",
+          "question": "Чем broad-based отличается от narrow-based weighted average?",
+          "source": "Annotated Term Sheet (Грайвер), p.50–54"
+        },
+        {
+          "id": "ef-ts-antidilution-04",
+          "kind": "mechanics",
+          "fact": "Исходный пример Грайвера: 1,5 млн обыкновенных, 2,5 млн серии A по 1, 2 млн серии B по 2, 1 млн опционов — всего 7 млн; down round: 2 млн акций C по 0,50 (1 млн).",
+          "question": "Какова капитализация и параметры down round в примере анти-размытия?",
+          "source": "Annotated Term Sheet (Грайвер), p.50–51"
+        },
+        {
+          "id": "ef-ts-antidilution-05",
+          "kind": "formula",
+          "fact": "Broad-based: CP_A = 1×(7+1)/(7+2) = 0,88, серия A конвертируется в 2 812 500 обыкновенных (1,125:1); CP_B = 2×(7+0,5)/9 = 1,67, серия B — в 2 400 000.",
+          "question": "Какие цены конвертации получаются по broad-based в примере?",
+          "source": "Annotated Term Sheet (Грайвер), p.51–52"
+        },
+        {
+          "id": "ef-ts-antidilution-06",
+          "kind": "formula",
+          "fact": "Narrow-based в том же примере: CP_A = 0,77 (3 214 285 акций), CP_B = 1,25 (3 200 000 акций) — размытие учредителей сильнее, чем при broad-based.",
+          "question": "Какие цены конвертации получаются по narrow-based в примере?",
+          "source": "Annotated Term Sheet (Грайвер), p.53–54"
+        },
+        {
+          "id": "ef-ts-antidilution-07",
+          "kind": "formula",
+          "fact": "Full ratchet: цена конвертации падает до цены нового раунда (0,50), серия A получает 5 000 000 (2:1), серия B — 8 000 000 (4:1). Результат не зависит от суммы раунда (100 тыс. или 10 млн).",
+          "question": "Чему равна цена конвертации при full ratchet и зависит ли она от суммы раунда?",
+          "source": "Annotated Term Sheet (Грайвер), p.55–56"
+        },
+        {
+          "id": "ef-ts-antidilution-08",
+          "kind": "theorem",
+          "fact": "Full ratchet размывает фаундеров сильнее weighted average: на примере Demmler фаундер сохраняет 25–30% против примерно 10%, а инвестору при full ratchet достаётся 2 001 000 акций.",
+          "question": "Какую долю сохраняет фаундер при weighted average и при full ratchet?",
+          "source": "Demmler, Ratchets-Dilutions, p.5"
+        },
+        {
+          "id": "ef-ts-antidilution-09",
+          "kind": "mechanics",
+          "fact": "Demmler, раунд 1: 400 тыс. за 40% (400 000 акций по 1; pre 600 тыс., post 1 млн). Раунд 2 (down round): 500 тыс. за 50% — 1 000 000 акций по 0,50; без защиты доля инвестора 1 падает с 40% до 20%, стоимость с 400 до 200 тыс.",
+          "question": "Что происходит с долей инвестора 1 в down round без анти-размытия?",
+          "source": "Demmler, Ratchets-Dilutions, p.2–3"
+        },
+        {
+          "id": "ef-ts-antidilution-10",
+          "kind": "formula",
+          "fact": "Сценарий 1 Demmler: CP₂ = 1·(1 000 000+500 000)/(1 000 000+1 000 000) = 0,75; 400 000 преференциальных конвертируются в 533 333 обыкновенных (+133 333); фаундер 28,13%.",
+          "question": "Чему равна CP₂ в сценарии 1 Demmler?",
+          "source": "Demmler, Ratchets-Dilutions, p.3–4"
+        },
+        {
+          "id": "ef-ts-antidilution-11",
+          "kind": "pitfall",
+          "fact": "Сценарий 2 Demmler: если новый инвестор получает 50% после допэмиссии, расчёт итеративен — цена раунда 0,4231, CP₂ = 0,6875, инвестор 1 получает 581 818 акций, фаундер 25,38%. Нужно проверить, считается ли процент нового инвестора до или после доп. акций.",
+          "question": "Что усложняет расчёт анти-размытия, если процент нового инвестора задан после допэмиссии?",
+          "source": "Demmler, Ratchets-Dilutions, p.4"
+        },
+        {
+          "id": "ef-ts-antidilution-12",
+          "kind": "mechanics",
+          "fact": "BVCA: full ratchet сохраняет процент или стоимость; weighted average даёт частичную компенсацию. Пример: down round по £1 000 вместо £2 000 — full ratchet даёт инвестору ещё 100 акций, доли 25/25/50% меняются на 16,6/16,6/66,6%.",
+          "question": "Как в примере BVCA меняются доли при full ratchet?",
+          "source": "BVCA Guide to VC Term Sheets, p.14–15"
+        },
+        {
+          "id": "ef-ts-antidilution-13",
+          "kind": "mechanics",
+          "fact": "Thompson: анти-размытие бывает weighted average либо full ratchet (жёстче); образец Sherman — weighted average с исключением 10% акций под опционы.",
+          "question": "Какие виды анти-размытия называет Thompson и что исключает Sherman?",
+          "source": "Thompson, Basics of the Term Sheet, p.4–5; Sherman, Anatomy of a Term Sheet, p.11"
+        },
+        {
+          "id": "ef-ts-antidilution-14",
+          "kind": "mechanics",
+          "fact": "Прочие виды анти-размытия: структурная (сплиты, дивиденды акциями), по промежуточным целям, абсолютная (гарантия процента).",
+          "question": "Какие виды анти-размытия помимо цены существуют?",
+          "source": "Annotated Term Sheet (Грайвер), p.56–58"
+        },
+        {
+          "id": "ef-ts-antidilution-15",
+          "kind": "mechanics",
+          "fact": "Стандартные исключения из анти-размытия: пул опционов, конвертация, сплиты, лизинг и банки, стратегические сделки, IPO, а также выпуски по решению совета с директором инвестора.",
+          "question": "Какие выпуски обычно исключаются из анти-размытия?",
+          "source": "Annotated Term Sheet (Грайвер), p.59–61"
+        },
+        {
+          "id": "ef-ts-antidilution-16",
+          "kind": "pitfall",
+          "fact": "Спорные исключения из анти-размытия — «стратегические» выпуски; список исключений защищает фаундеров от наказания за мелкие выпуски.",
+          "question": "Какие исключения из анти-размытия наиболее спорны?",
+          "source": "Annotated Term Sheet (Грайвер), p.59–61"
+        },
+        {
+          "id": "ef-ts-antidilution-17",
+          "kind": "rule",
+          "fact": "При down round: считай broad-based weighted average как стандарт и сравни с narrow-based и full ratchet; full ratchet редок (не более 2%).",
+          "question": "Что применять при расчёте новой цены конвертации в down round?",
+          "source": "Annotated Term Sheet (Грайвер), p.49–56"
+        },
+        {
+          "id": "ef-ts-antidilution-18",
+          "kind": "data",
+          "fact": "США 2014–2020: weighted average — 92–98% сделок, full ratchet — 0–2%.",
+          "question": "Как распределены weighted average и full ratchet на рынке США?",
+          "source": "Annotated Term Sheet (Грайвер), p.47–48"
+        },
+        {
+          "id": "ef-ts-antidilution-19",
+          "kind": "data",
+          "fact": "Down rounds в США: 15% в 2014 и 5% в 2020; up rounds — 74–86%.",
+          "question": "Какова доля down rounds в США по годам?",
+          "source": "Annotated Term Sheet (Грайвер), p.62"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-redemption",
+      "title": "Выкуп (redemption)",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-redemption-01",
+          "kind": "definition",
+          "fact": "Redemption — выкуп акций по фиксированной цене при отсутствии выхода; в части Европы ограничен корпоративным правом, альтернатива — put на фаундеров.",
+          "question": "Что такое redemption и чем её заменяют при ограничениях?",
+          "source": "BVCA Guide to VC Term Sheets, p.13"
+        },
+        {
+          "id": "ef-ts-redemption-02",
+          "kind": "mechanics",
+          "fact": "Redemption по Грайверу: по требованию держателей •% с •-го года по начальной цене (плюс дивиденды), тремя ежегодными частями.",
+          "question": "Как устроен redemption по Грайверу?",
+          "source": "Annotated Term Sheet (Грайвер), p.82–83"
+        },
+        {
+          "id": "ef-ts-redemption-03",
+          "kind": "data",
+          "fact": "Redemption встречается в 8–12% сделок США (по данным Грайвера).",
+          "question": "Как часто redemption встречается в США?",
+          "source": "Annotated Term Sheet (Грайвер), p.83"
+        },
+        {
+          "id": "ef-ts-redemption-04",
+          "kind": "mechanics",
+          "fact": "Series A BVCA: redemption ⅓ в год; при неуплате — большинство голосов у инвесторов, при двух неуплатах — большинство в совете; право инициировать выход, если нет IPO за • лет.",
+          "question": "Что происходит при неуплате по redemption в Series A BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.45"
+        },
+        {
+          "id": "ef-ts-redemption-05",
+          "kind": "mechanics",
+          "fact": "Образец Sherman: если акции не конвертированы до 31.12.2005, выкуп тремя ежегодными траншами по цене плюс дивиденды.",
+          "question": "Как устроен выкуп в образце Sherman?",
+          "source": "Sherman, Anatomy of a Term Sheet, p.13"
+        },
+        {
+          "id": "ef-ts-redemption-06",
+          "kind": "mechanics",
+          "fact": "Deacons: redemption option при change of control — конвертация либо 100% цены выпуска плюс накопленные дивиденды.",
+          "question": "Что даёт redemption option при смене контроля в Deacons?",
+          "source": "Deacons, Draft Series A Term Sheet (Австралия), p.3"
+        },
+        {
+          "id": "ef-ts-redemption-07",
+          "kind": "rule",
+          "fact": "Если выхода нет через 5–7 лет, применяют redemption, put, escalating dividends или право инициировать продажу; ограничения накладывает корпоративное право UK и ЕС.",
+          "question": "Что применять, если нет выхода через 5–7 лет?",
+          "source": "BVCA Guide to VC Term Sheets, p.11, p.13, p.45"
+        },
+        {
+          "id": "ef-ts-redemption-08",
+          "kind": "condition",
+          "fact": "Redemption уместен, когда компания прибыльна, но выхода нет.",
+          "question": "Когда уместен redemption по Thompson?",
+          "source": "Thompson, Basics of the Term Sheet, p.4"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-board",
+      "title": "Совет директоров и protective provisions",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-board-01",
+          "kind": "mechanics",
+          "fact": "Ранний совет: 3 члена (1 инвестор, 1 фаундеры, 1 независимый) или 5 при двух лидах; право назначения инвестора отпадает при падении доли преференциальных ниже 10–25%.",
+          "question": "Каков состав раннего совета и когда отпадает право назначения?",
+          "source": "Annotated Term Sheet (Грайвер), p.39–41"
+        },
+        {
+          "id": "ef-ts-board-02",
+          "kind": "definition",
+          "fact": "Observer — наблюдатель в совете без права голоса.",
+          "question": "Что такое observer rights?",
+          "source": "Annotated Term Sheet (Грайвер), p.41; BVCA Guide to VC Term Sheets, p.19–20"
+        },
+        {
+          "id": "ef-ts-board-03",
+          "kind": "mechanics",
+          "fact": "BVCA: best practice — большинство NED в совете; предусмотрены Remuneration и Audit Committee.",
+          "question": "Какая практика по составу совета у BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.19–20"
+        },
+        {
+          "id": "ef-ts-board-04",
+          "kind": "mechanics",
+          "fact": "Deacons: совет из 5 директоров, инвесторы назначают 2; через 3 года инвесторы вправе создать Exit Committee (exit acceleration).",
+          "question": "Как устроен совет и exit acceleration в Deacons?",
+          "source": "Deacons, Draft Series A Term Sheet (Австралия), p.1"
+        },
+        {
+          "id": "ef-ts-board-05",
+          "kind": "mechanics",
+          "fact": "Protective provisions (i)–(vii) стандартны; (viii)–(xi) (размер совета, залог активов, крупные покупки, увеличение пула) — в пользу инвестора и нетипичны.",
+          "question": "Какие protective provisions стандартны, а какие нетипичны?",
+          "source": "Annotated Term Sheet (Грайвер), p.85–86"
+        },
+        {
+          "id": "ef-ts-board-06",
+          "kind": "rule",
+          "fact": "Предусмотрите прекращение вето инвестора при падении его доли.",
+          "question": "Что оговаривают о вето при снижении доли инвестора?",
+          "source": "Annotated Term Sheet (Грайвер), p.85–86"
+        },
+        {
+          "id": "ef-ts-board-07",
+          "kind": "mechanics",
+          "fact": "В BVCA protective provisions требуют согласия investor majority, investor director или совета; голосование идёт as-converted.",
+          "question": "Чьё согласие требуют protective provisions по BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.18–19"
+        },
+        {
+          "id": "ef-ts-board-08",
+          "kind": "mechanics",
+          "fact": "Thompson: protective provisions — голосование привилегированных отдельным классом (большинство или супербольшинство).",
+          "question": "Как голосуют по protective provisions по Thompson?",
+          "source": "Thompson, Basics of the Term Sheet, p.3–4"
+        },
+        {
+          "id": "ef-ts-board-09",
+          "kind": "data",
+          "fact": "Sherman: согласие 51% серии A на ключевые действия. Deacons: veto 80% держателей Series A на продажу активов, новые серии, совет, дивиденды, CEO, отклонения от планов.",
+          "question": "Какой порог согласия серии A у Sherman и Deacons?",
+          "source": "Sherman, Anatomy of a Term Sheet, p.11; Deacons, Draft Series A Term Sheet (Австралия), p.2"
+        },
+        {
+          "id": "ef-ts-board-10",
+          "kind": "mechanics",
+          "fact": "Passion: important decisions требуют одобрения директора инвестора или большинства инвесторов; перечень (a)–(j) включает права акций, байбэк, эмиссию, устав, M&A, IPO, дивиденды, размер совета и продажу акций фаундерами до 3 лет.",
+          "question": "Что входит в important decisions у Passion?",
+          "source": "Passion Capital Plain English Term Sheet, p.2, p.5"
+        },
+        {
+          "id": "ef-ts-board-11",
+          "kind": "mechanics",
+          "fact": "Adverse trading (Deacons): негативный FCF на 3 месяца без плана в 30 дней или EBITDA хуже плана более чем на 50% за 6 месяцев — инвесторы единогласно могут заменить CEO.",
+          "question": "При каких условиях инвесторы могут заменить CEO по Deacons?",
+          "source": "Deacons, Draft Series A Term Sheet (Австралия), p.2"
+        },
+        {
+          "id": "ef-ts-board-12",
+          "kind": "rule",
+          "fact": "Если инвестор не входит в совет: protective provisions плюс observer и information rights; оговорка — риски конфликтов и ответственности директора.",
+          "question": "Что применять, если инвестор не входит в совет?",
+          "source": "BVCA Guide to VC Term Sheets, p.18–20"
+        },
+        {
+          "id": "ef-ts-board-13",
+          "kind": "definition",
+          "fact": "Пять аспектов контроля по Грайверу: собственность, совет, защитные положения, drag-along и вестинг фаундеров.",
+          "question": "Какие пять аспектов контроля называет Грайвер?",
+          "source": "Annotated Term Sheet (Грайвер), p.96"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-transfer",
+      "title": "Drag/tag, ROFR/co-sale и pre-emption",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-transfer-01",
+          "kind": "mechanics",
+          "fact": "Drag-along по Грайверу: одобрение совета и держателей •% преференциальных; покупатели хотят 100% акций.",
+          "question": "Какие одобрения требует drag-along по Грайверу?",
+          "source": "Annotated Term Sheet (Грайвер), p.76–78"
+        },
+        {
+          "id": "ef-ts-transfer-02",
+          "kind": "mechanics",
+          "fact": "BVCA: drag-along обычно с согласия большинства инвесторов; squeeze-out по закону при 90%; исключения для инвесторов — неденежное возмещение, гарантии, non-compete.",
+          "question": "Какие исключения для инвесторов есть при drag-along по BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.17"
+        },
+        {
+          "id": "ef-ts-transfer-03",
+          "kind": "data",
+          "fact": "Пороги drag-along: Sherman — более 75% голосов; Passion — более 50% акций плюс одобрение совета и большинства инвесторов; Thompson — большинство.",
+          "question": "Какие пороги drag-along в образцах Sherman и Passion?",
+          "source": "Sherman, Anatomy of a Term Sheet, p.12; Passion Capital Plain English Term Sheet, p.2; Thompson, Basics of the Term Sheet, p.5–6"
+        },
+        {
+          "id": "ef-ts-transfer-04",
+          "kind": "mechanics",
+          "fact": "ROFR и co-sale: порог обычно 5% акций (Грайвер). BVCA: ROFR добавляет недели к сроку продажи и снижает ликвидность.",
+          "question": "Какой порог ROFR/co-sale обычен и чем ROFR вредит продаже?",
+          "source": "Annotated Term Sheet (Грайвер), p.82; BVCA Guide to VC Term Sheets, p.16–17"
+        },
+        {
+          "id": "ef-ts-transfer-05",
+          "kind": "definition",
+          "fact": "Tag-along (co-sale) — право участвовать в продаже; у Sherman — при продаже фаундером; у Thompson ROFR ведёт к tag-along.",
+          "question": "Что такое tag-along по Sherman и Thompson?",
+          "source": "Sherman, Anatomy of a Term Sheet, p.13; Thompson, Basics of the Term Sheet, p.5–6"
+        },
+        {
+          "id": "ef-ts-transfer-06",
+          "kind": "definition",
+          "fact": "Pro rata (pre-emption) в будущих раундах обычно даётся «крупным инвесторам». В UK и большинстве стран ЕС pre-emption действует по закону, от него можно отказаться; исключения — anti-dilution-акции и опционы.",
+          "question": "Кому даётся pro rata у Грайвера и как pre-emption действует в UK и ЕС?",
+          "source": "Annotated Term Sheet (Грайвер), p.73–75; BVCA Guide to VC Term Sheets, p.16"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-founders",
+      "title": "Vesting и leaver фаундеров",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-founders-01",
+          "kind": "mechanics",
+          "fact": "Vesting акций фаундеров по Грайверу: 48 месяцев равными долями; при уходе через 36 месяцев выкупается ¼; возможен «кредит» сразу вестированных 25–50%.",
+          "question": "Как устроен vesting фаундеров по Грайверу?",
+          "source": "Annotated Term Sheet (Грайвер), p.87–90"
+        },
+        {
+          "id": "ef-ts-founders-02",
+          "kind": "definition",
+          "fact": "Акселерация vesting бывает single trigger и double trigger.",
+          "question": "Какие виды акселерации vesting различают?",
+          "source": "Annotated Term Sheet (Грайвер), p.87–90"
+        },
+        {
+          "id": "ef-ts-founders-03",
+          "kind": "mechanics",
+          "fact": "BVCA: good/bad leaver — рыночная цена против значительно ниже; vesting линейный (пример 4 года по 12,5% в год на 50 акций); невестированные акции выкупаются по номиналу или превращаются в deferred shares; ускорение при смерти или увольнении без вины.",
+          "question": "Как BVCA различает good и bad leaver?",
+          "source": "BVCA Guide to VC Term Sheets, p.15–16"
+        },
+        {
+          "id": "ef-ts-founders-04",
+          "kind": "mechanics",
+          "fact": "Series A BVCA: bad leaver — по меньшей из рыночной цены и цены подписки; невестированные акции становятся deferred shares.",
+          "question": "Какая цена выкупа у bad leaver в Series A BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.46"
+        },
+        {
+          "id": "ef-ts-founders-05",
+          "kind": "mechanics",
+          "fact": "Passion: reverse vesting ежемесячно 3 года; уход через 12 месяцев — компания вправе выкупить 2/3 акций; lock-up 3 года.",
+          "question": "Как устроен reverse vesting в Passion?",
+          "source": "Passion Capital Plain English Term Sheet, p.2"
+        },
+        {
+          "id": "ef-ts-founders-06",
+          "kind": "mechanics",
+          "fact": "Non-compete и non-solicit: Passion — на время работы плюс 1 год или пока доля не менее 5%; BVCA и Грайвер также включают non-compete.",
+          "question": "На какой срок действует non-compete в Passion?",
+          "source": "Passion Capital Plain English Term Sheet, p.2"
+        },
+        {
+          "id": "ef-ts-founders-07",
+          "kind": "rule",
+          "fact": "Для удержания фаундера: vesting 4 года, кредит 25–50%, double trigger; BVCA — vesting плюс good/bad leaver плюс deferred shares.",
+          "question": "Что применять для удержания фаундеров?",
+          "source": "Annotated Term Sheet (Грайвер), p.87–90; BVCA Guide to VC Term Sheets, p.15–16"
+        },
+        {
+          "id": "ef-ts-founders-08",
+          "kind": "mechanics",
+          "fact": "Passion: warranties — ответственность только компании, не фаундеров, не больше суммы инвестиций. BVCA: раскрытое по disclosure letter не даёт права на иск; ответственность имеет лимиты.",
+          "question": "Чем ограничена ответственность по warranties у Passion и BVCA?",
+          "source": "Passion Capital Plain English Term Sheet, p.1; BVCA Guide to VC Term Sheets, p.17–18"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-rights",
+      "title": "Registration и information rights",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-rights-01",
+          "kind": "mechanics",
+          "fact": "Registration rights по Грайверу: demand (обычно не ранее 3–5 лет или 6 месяцев после IPO), S-3, piggyback, расходы, lock-up.",
+          "question": "Какие виды registration rights описывает Грайвер?",
+          "source": "Annotated Term Sheet (Грайвер), p.63–71"
+        },
+        {
+          "id": "ef-ts-rights-02",
+          "kind": "condition",
+          "fact": "Registration rights — концепция США (BVCA); Thompson отмечает, что они редко используются; Sherman — registration rights на 25%.",
+          "question": "Насколько registration rights применимы вне США?",
+          "source": "BVCA Guide to VC Term Sheets, p.21; Thompson, Basics of the Term Sheet, p.6; Sherman, Anatomy of a Term Sheet, p.11–12"
+        },
+        {
+          "id": "ef-ts-rights-03",
+          "kind": "mechanics",
+          "fact": "Information rights: годовая, квартальная и месячная отчётность, бюджет (Грайвер); аудированная годовая, бюджет, месячная/квартальная (BVCA).",
+          "question": "Какую отчётность получают инвесторы по information rights?",
+          "source": "Annotated Term Sheet (Грайвер), p.72; BVCA Guide to VC Term Sheets, p.20"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-noshop",
+      "title": "Обязывающая сила, no-shop и закрытие",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-annotated-grayver.md",
+      "facts": [
+        {
+          "id": "ef-ts-noshop-01",
+          "kind": "condition",
+          "fact": "Обязывают только no-shop, конфиденциальность и компенсация юристов инвесторов. В США term sheet в целом не обязывает, в части Европы действует обязанность добросовестности.",
+          "question": "Какие пункты term sheet обязывают по Грайверу?",
+          "source": "Annotated Term Sheet (Грайвер), p.12–13"
+        },
+        {
+          "id": "ef-ts-noshop-02",
+          "kind": "definition",
+          "fact": "Thompson: term sheet — «agreement to agree»; обязывающие пункты обычно только confidentiality и no-shop. BVCA: обязывают конфиденциальность, комиссии и эксклюзив.",
+          "question": "Какие пункты term sheet обязывают по Thompson и BVCA?",
+          "source": "Thompson, Basics of the Term Sheet, p.1–2; BVCA Guide to VC Term Sheets, p.22–23"
+        },
+        {
+          "id": "ef-ts-noshop-03",
+          "kind": "data",
+          "fact": "No-shop обычно 30–60 дней, отступные (break fee) в венчуре не приняты.",
+          "question": "Сколько обычно длится no-shop и есть ли break fee?",
+          "source": "Annotated Term Sheet (Грайвер), p.91–92"
+        },
+        {
+          "id": "ef-ts-noshop-04",
+          "kind": "rule",
+          "fact": "Фаундеру нужно избегать слишком длинного no-shop при срочной потребности в деньгах.",
+          "question": "Чего избегать фаундеру в no-shop?",
+          "source": "Thompson, Basics of the Term Sheet, p.1–2"
+        },
+        {
+          "id": "ef-ts-noshop-05",
+          "kind": "pitfall",
+          "fact": "Детальный term sheet упрощает документацию, но мешает пересогласованию; общий — оставляет пространство для re-trade.",
+          "question": "Чем детальный term sheet отличается от общего?",
+          "source": "Thompson, Basics of the Term Sheet, p.1"
+        },
+        {
+          "id": "ef-ts-noshop-06",
+          "kind": "data",
+          "fact": "Series A BVCA: срок эксклюзива 14 дней, эксклюзив с break fee и возмещением расходов. Passion: exclusivity 4 недели; Deacons: 30 дней.",
+          "question": "Какой срок эксклюзива в образцах BVCA, Passion и Deacons?",
+          "source": "BVCA Guide to VC Term Sheets, p.39–40; Passion Capital Plain English Term Sheet, p.3; Deacons, Draft Series A Term Sheet (Австралия), p.3"
+        },
+        {
+          "id": "ef-ts-noshop-07",
+          "kind": "data",
+          "fact": "Последующие закрытия обычно через 30–120 дней после первого; срок ограничивают, потому что меняется стоимость компании.",
+          "question": "Когда проходят последующие закрытия раунда?",
+          "source": "Annotated Term Sheet (Грайвер), p.14"
+        },
+        {
+          "id": "ef-ts-noshop-08",
+          "kind": "mechanics",
+          "fact": "Deacons: 8 conditions precedent (мин. финансирование AUD 5 млн, DD, контракты и non-compete ключевых сотрудников, бизнес-план, конвертация займов и бонусов, одобрения инвесторов, ESOP, IP assignment); расходы инвесторов оплачивает компания с капом AUD 50 000.",
+          "question": "Какие conditions precedent и кап по расходам у Deacons?",
+          "source": "Deacons, Draft Series A Term Sheet (Австралия), p.1"
+        },
+        {
+          "id": "ef-ts-noshop-09",
+          "kind": "mechanics",
+          "fact": "BVCA: conditions precedent — документы, DD и одобрение инвестиционного комитета; transaction и monitoring fees отдельным пунктом.",
+          "question": "Что входит в conditions precedent по BVCA?",
+          "source": "BVCA Guide to VC Term Sheets, p.22–23"
+        },
+        {
+          "id": "ef-ts-noshop-10",
+          "kind": "mechanics",
+          "fact": "Passion: каждая сторона платит свои юр. расходы; при уходе компании к другому инвестору без вины фонда — возмещение расходов; документ необязывающий.",
+          "question": "Кто несёт расходы по Passion?",
+          "source": "Passion Capital Plain English Term Sheet, p.3"
+        }
+      ]
+    },
+    {
+      "id": "ef-ts-markets",
+      "title": "Рынки и гайды: США, UK, Австралия",
+      "thesis": "sources/econ-finance/knowledge-graph/theses/ts-short-guides.md",
+      "facts": [
+        {
+          "id": "ef-ts-markets-01",
+          "kind": "definition",
+          "fact": "Passion Capital (UK, seed) — образец «дружелюбного к фаундеру» term sheet: ordinary shares с теми же правами плюс простая 1x non-participating преференция, контроль у фаундеров, reverse vesting 3 года.",
+          "question": "Чем характеризуется term sheet Passion?",
+          "source": "Passion Capital Plain English Term Sheet, p.1–3"
+        },
+        {
+          "id": "ef-ts-markets-02",
+          "kind": "definition",
+          "fact": "Deacons (Австралия, 2004, основа NVCA) — «жёсткий» term sheet инвестора: кумулятивный дивиденд 10%, participating, veto 80%, adverse trading, exit committee.",
+          "question": "Чем характеризуется term sheet Deacons?",
+          "source": "Deacons, Draft Series A Term Sheet (Австралия), p.1–3"
+        },
+        {
+          "id": "ef-ts-markets-03",
+          "kind": "rule",
+          "fact": "Если нужен простой честный seed: 1x non-participating, ordinary + преференция, reverse vesting 3 года (британская практика). Если инвестор хочет контроль над исполнением: транши, adverse trading, exit committee, но фаундер теряет контроль.",
+          "question": "Какой term sheet выбрать для простого seed и для контроля инвестора?",
+          "source": "Passion Capital Plain English Term Sheet, p.1–3; Deacons, Draft Series A Term Sheet (Австралия), p.1–2"
+        },
+        {
+          "id": "ef-ts-markets-04",
+          "kind": "data",
+          "fact": "США (Грайвер, WSGR): медианы pre-money в млн: Series A 9,9 (2014) → 30 (2020); Series B 23,6 → 96; Series C+ 87 → 315.",
+          "question": "Как выросли медианные pre-money оценки в США в 2014–2020?",
+          "source": "Annotated Term Sheet (Грайвер), p.16–17"
+        },
+        {
+          "id": "ef-ts-markets-05",
+          "kind": "data",
+          "fact": "Сумма раунда в США 2014 → 2020 (млн): A 2,3 → 6,4; B 7,3 → 13,1; C+ 16,3 → 30,2.",
+          "question": "Как выросли суммы раундов A, B, C+ в США?",
+          "source": "Annotated Term Sheet (Грайвер), p.16–17"
+        },
+        {
+          "id": "ef-ts-markets-06",
+          "kind": "data",
+          "fact": "Средние доли, отдаваемые инвесторам: Series A около 35%, B около 30%, C+ около 20%; доля фаундеров ниже 15% после 3–4 раундов — обычное явление.",
+          "question": "Какие доли обычно уходят инвесторам по раундам и что остаётся фаундерам?",
+          "source": "Annotated Term Sheet (Грайвер), p.97"
+        },
+        {
+          "id": "ef-ts-markets-07",
+          "kind": "data",
+          "fact": "Ожидаемая доходность VC (Sherman, США ~2001): 60–80% для seed/early, не менее 25–35% для late/mezzanine.",
+          "question": "Какую доходность ожидают VC на ранних и поздних стадиях?",
+          "source": "Sherman, Anatomy of a Term Sheet, p.6"
+        }
+      ]
+    }
+  ]
+}

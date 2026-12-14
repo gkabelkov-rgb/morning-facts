@@ -7,6 +7,7 @@ import {
   reviewCard, dueReviews, defaultState, ensureDay, rebuildPortion, markRead, answerReview, streak,
   progressStats, currentTopic, daysToFinish, remainingByTrack, topicStatus, searchFacts, buildClaudePrompt,
   claudeUrl, renderMath, exportState, parseImportedState, PROMPT_LIMIT,
+  normalizeConfig, buildProgram, setFeedback, markFeedbackSent, clearSentFeedback, feedbackReport, feedbackIssueUrl,
 } from '../logic.js';
 
 // Синтетическая база: 30 фактов в courses (3 темы), 12 в econ-finance (2 темы)
@@ -267,17 +268,132 @@ test('экспорт и импорт: туда и обратно, отказ н�
   assert.equal(parseImportedState('{"app":"other","cards":{}}').ok, false);
   assert.equal(parseImportedState('{"cards":{"c1":{"step":9,"due":"2026-01-01"}}}').ok, false);
   assert.equal(parseImportedState('{"cards":{"c1":{"step":1,"due":"вчера"}}}').ok, false);
-  const fixed = parseImportedState('{"cards":{},"settings":{"split":"7/3","theme":"neon"}}');
+  // неизвестную пропорцию приложение заменяет на пропорцию по умолчанию из конфига; здесь — только тип
+  const fixed = parseImportedState('{"cards":{},"settings":{"split":7,"theme":"neon"}}');
   assert.equal(fixed.state.settings.split, '5/5');
   assert.equal(fixed.state.settings.theme, 'auto');
+  // замечания и скрытые факты переживают экспорт
+  const withFb = setFeedback(s, 'c3', { reasons: ['wrong'], comment: 'ошибка', hide: true }, D0);
+  const back2 = parseImportedState(exportState(withFb));
+  assert.deepEqual(back2.state.feedback, withFb.feedback);
+  assert.equal(back2.state.cards.c3.hidden, true);
 });
 
-test('реальные data/facts.json и topics.json согласованы с логикой', () => {
-  const facts = JSON.parse(readFileSync(new URL('../data/facts.json', import.meta.url), 'utf8'));
-  const topics = JSON.parse(readFileSync(new URL('../data/topics.json', import.meta.url), 'utf8'));
-  const real = indexFacts(facts, topics);
+// ---------- Конфиг: треки, курсы и пропорции из data/config.json ----------
+
+function makeProgram() {
+  const course = (prefix, nTopics, perTopic) => ({
+    topics: Array.from({ length: nTopics }, (_, t) => ({
+      id: `${prefix}-t${t + 1}`, title: `${prefix} тема ${t + 1}`,
+      facts: Array.from({ length: perTopic }, (_, k) => ({ id: `${prefix}-t${t + 1}-${k + 1}`, fact: `Факт ${prefix} ${t + 1}.${k + 1}`, question: `Вопрос ${k + 1}?`, source: `${prefix}.pdf, p.${k + 1}` })),
+    })),
+  });
+  const cfg = {
+    dailyNew: 6,
+    defaultSplit: 'all',
+    tracks: [
+      { id: 'a', name: 'Трек А', courses: [{ id: 'a1', title: 'Курс А1', file: 'a1.json' }, { id: 'a2', title: 'Курс А2', file: 'a2.json' }] },
+      { id: 'b', name: 'Трек Б', courses: [{ id: 'b1', title: 'Курс Б1', file: 'b1.json' }] },
+      { id: 'c', name: 'Трек В', courses: [{ id: 'c1', title: 'Курс В1', file: 'c1.json' }] },
+    ],
+    splits: [{ id: 'all', label: '2/2/2', weights: { a: 1, b: 1, c: 1 } }, { id: 'only-a', label: 'А', weights: { a: 1 } }],
+    feedbackReasons: [{ id: 'x', label: 'Причина X' }],
+    feedbackRepo: 'owner/repo',
+  };
+  const data = { 'a1.json': course('a1', 2, 3), 'a2.json': course('a2', 1, 2), 'b1.json': course('b1', 1, 4), 'c1.json': course('c1', 1, 1) };
+  return { cfg, data };
+}
+
+test('конфиг: три трека, порядок курсов из конфига, своя дневная норма и пропорции', () => {
+  const { cfg, data } = makeProgram();
+  const p = buildProgram(cfg, data);
+  assert.deepEqual(p.errors, []);
+  assert.equal(p.facts.length, 6 + 2 + 4 + 1);
+  const ix = indexFacts(p.facts, p.topics, p.config);
+  assert.deepEqual(ix.tracks, ['a', 'b', 'c']);
+  assert.equal(ix.trackNames.b, 'Трек Б');
+  assert.deepEqual(ix.byTrack.a.map((f) => f.order), [1, 2, 3, 4, 5, 6, 7, 8]); // курсы А1, затем А2
+  assert.equal(ix.byTrack.a[6].course, 'Курс А2');
+  const s = ensureDay(defaultState(ix.defaultSplit), ix, D0);
+  // 6 в день, поровну: по 2, но в треке В всего 1 факт — недостающий добирается из других
+  const per = (ids) => ids.reduce((o, id) => ({ ...o, [ix.byId.get(id).track]: (o[ix.byId.get(id).track] || 0) + 1 }), {});
+  assert.equal(s.day.newIds.length, 6);
+  assert.equal(per(s.day.newIds).c, 1);
+  assert.equal(per(s.day.newIds).a + per(s.day.newIds).b, 5);
+  const onlyA = ensureDay({ ...defaultState('only-a') }, ix, D0);
+  assert.deepEqual(per(onlyA.day.newIds), { a: 6 });
+  assert.equal(daysToFinish(remainingByTrack(ix, {}), 'only-a', ix.splits, ix.dailyNew), 3); // 13 фактов по 6
+});
+
+test('конфиг: ошибки в файлах не роняют программу, значения по умолчанию', () => {
+  const { cfg, data } = makeProgram();
+  const broken = { ...data, 'b1.json': undefined };
+  broken['a2.json'] = { topics: [{ id: 'a2-t1', title: 'x', facts: [{ id: 'a1-t1-1', fact: 'дубль', question: 'в?', source: 's' }, { id: 'n1', fact: '', question: 'в', source: 's' }] }] };
+  const p = buildProgram(cfg, broken);
+  assert.equal(p.errors.length, 3); // нет файла, повтор id, пустой fact
+  assert.equal(p.facts.length, 6 + 1);
+  const d = normalizeConfig({});
+  assert.deepEqual(d.tracks.map((t) => t.id), TRACKS);
+  assert.equal(d.dailyNew, 10);
+  assert.ok(d.feedbackReasons.length >= 5);
+  assert.equal(normalizeConfig({ feedbackRepo: 'javascript:alert(1)' }).feedbackRepo, '');
+  // пропорция с весами только у неизвестных треков отбрасывается
+  assert.deepEqual(normalizeConfig({ tracks: [{ id: 'a', name: 'А' }], splits: [{ id: 'z', weights: { q: 1 } }] }).splits.map((x) => x.id), ['equal']);
+});
+
+test('замечания: причины, комментарий, скрытие и возврат факта', () => {
+  let s = ensureDay(defaultState(), idx, D0);
+  const id = s.day.newIds[0];
+  s = setFeedback(s, id, { reasons: ['wrong', 'typo', 'wrong'], comment: '  индексы перепутаны ', hide: false }, D0);
+  assert.deepEqual(s.feedback[id], { reasons: ['wrong', 'typo'], comment: 'индексы перепутаны', date: D0, sent: false });
+  assert.equal(s.cards[id], undefined);
+  // скрыть непрочитанный факт: он больше не приходит новым и не повторяется
+  s = setFeedback(s, id, { reasons: ['wrong'], hide: true }, D0);
+  assert.equal(s.cards[id].hidden, true);
+  const next = ensureDay(s, idx, addDays(D0, 1));
+  assert.ok(!next.day.newIds.includes(id));
+  assert.ok(!next.day.reviewIds.includes(id));
+  assert.equal(progressStats(idx, s.cards).tracks.courses.done, 1); // скрытый считается пройденным
+  // вернуть: карточка, созданная только скрытием, удаляется — факт снова придёт новым
+  s = setFeedback(s, id, { reasons: [], comment: '', hide: false }, D0);
+  assert.equal(s.cards[id], undefined);
+  assert.equal(s.feedback[id], undefined);
+  // скрыть прочитанный факт и вернуть: прогресс повторения сохраняется
+  s = markRead(s, 'c2', D0);
+  s = setFeedback(s, 'c2', { reasons: ['useless'], hide: true }, D0);
+  s = setFeedback(s, 'c2', { reasons: ['useless'], hide: false }, D0);
+  assert.equal(s.cards.c2.hidden, undefined);
+  assert.equal(s.cards.c2.due, addDays(D0, 1));
+});
+
+test('замечания: отчёт, ссылка на issue, отметка отправленных', () => {
+  let s = defaultState();
+  s = setFeedback(s, 'c5', { reasons: ['wrong'], comment: 'не так' }, D0);
+  s = setFeedback(s, 'e1', { reasons: ['typo'] }, D0);
+  const ix = { ...idx, config: { feedbackReasons: [{ id: 'wrong', label: 'Факт неверный' }, { id: 'typo', label: 'Опечатка' }] } };
+  const r = feedbackReport(ix, s.feedback);
+  assert.deepEqual(r.ids, ['c5', 'e1'].sort((a, b) => idx.byId.get(a).order - idx.byId.get(b).order));
+  assert.ok(r.text.includes('`c5`') && r.text.includes('Факт неверный') && r.text.includes('не так') && r.text.includes('Факт курсов 5'));
+  const url = feedbackIssueUrl('owner/repo', 'Замечания', r.text);
+  assert.ok(url.startsWith('https://github.com/owner/repo/issues/new?'));
+  assert.equal(new URL(url).searchParams.get('body'), r.text);
+  assert.ok(feedbackIssueUrl('o/r', 't', 'я'.repeat(20000)).length < 120000);
+  s = markFeedbackSent(s, ['c5']);
+  assert.deepEqual(feedbackReport(ix, s.feedback).ids, ['e1']);
+  s = clearSentFeedback(s);
+  assert.deepEqual(Object.keys(s.feedback), ['e1']);
+});
+
+test('реальная программа: data/config.json и файлы курсов', () => {
+  const read = (rel) => JSON.parse(readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'));
+  const cfg = read('data/config.json');
+  const files = cfg.tracks.flatMap((t) => t.courses.map((c) => c.file));
+  const p = buildProgram(cfg, Object.fromEntries(files.map((f) => [f, read(f)])));
+  assert.deepEqual(p.errors, []);
+  const real = indexFacts(p.facts, p.topics, p.config);
+  const facts = p.facts;
   for (const t of TRACKS) assert.ok(real.byTrack[t].length > 0);
-  const s = ensureDay(defaultState(), real, D0);
+  const s = ensureDay(defaultState(real.defaultSplit), real, D0);
   assert.equal(s.day.newIds.length, 10);
   assert.deepEqual(s.day.newIds.map((id) => real.byId.get(id).track), [...Array(5).fill('courses'), ...Array(5).fill('econ-finance')]);
   assert.equal(real.byId.get(s.day.newIds[0]).course, 'ТВ');

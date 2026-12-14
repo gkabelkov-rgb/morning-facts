@@ -1,13 +1,25 @@
-// Service worker: офлайн-работа. Оболочка и данные кэшируются при установке;
-// дальше — «сначала кэш, затем обновление из сети» (stale-while-revalidate).
-const VERSION = 'mf-v1';
-const ASSETS = [
+// Service worker: офлайн-работа и обновление без переустановки.
+// Стратегия «сначала сеть»: при открытии онлайн берутся свежие файлы (правки контента на GitHub видны
+// при следующем открытии), ответ кладётся в кэш; без сети или при долгом ответе — версия из кэша.
+const VERSION = 'mf-v2';
+const SHELL = [
   './', 'index.html', 'app.js', 'logic.js', 'styles.css', 'manifest.webmanifest',
-  'data/facts.json', 'data/topics.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'data/config.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png',
 ];
+const NETWORK_TIMEOUT = 4000;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    await cache.addAll(SHELL);
+    // файлы курсов перечислены в конфиге — кладём их в кэш сразу, чтобы офлайн работал с первого запуска
+    try {
+      const cfg = await (await cache.match('data/config.json')).json();
+      const files = [...new Set((cfg.tracks || []).flatMap((t) => (t.courses || []).map((c) => c.file)).filter(Boolean))];
+      await Promise.all(files.map((f) => cache.add(f).catch(() => {})));
+    } catch { /* конфиг не разобрался — курсы попадут в кэш при первом открытии */ }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', (event) => {
@@ -23,16 +35,16 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(
-    caches.open(VERSION).then(async (cache) => {
-      const cached = await cache.match(req, { ignoreSearch: true });
-      const network = fetch(req)
-        .then((res) => {
-          if (res.ok) cache.put(req, res.clone());
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    }),
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    const cached = await cache.match(req, { ignoreSearch: true });
+    const network = fetch(req).then((res) => {
+      if (res.ok) cache.put(req, res.clone());
+      return res;
+    });
+    if (!cached) return network;
+    // есть копия в кэше — ждём сеть не дольше NETWORK_TIMEOUT
+    const timeout = new Promise((resolve) => setTimeout(() => resolve(cached), NETWORK_TIMEOUT));
+    return Promise.race([network.catch(() => cached), timeout]);
+  })());
 });

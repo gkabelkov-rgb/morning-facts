@@ -47,6 +47,22 @@
     </form>
   </dialog>
 
+  <dialog id="feedback-dialog" class="sheet" aria-labelledby="fb-title">
+    <form method="dialog">
+      <h2 id="fb-title">Что не так?</h2>
+      <p class="muted small" id="fb-fact-preview"></p>
+      <div class="fb-reasons" id="fb-reasons" role="group" aria-label="Причины"></div>
+      <label class="muted small" for="fb-comment">Комментарий (необязательно)</label>
+      <textarea id="fb-comment" class="fb-comment" maxlength="2000" placeholder="Например: в формуле перепутаны индексы"></textarea>
+      <label class="check hide-opt" style="margin-top:10px"><input type="checkbox" id="fb-hide"><span>Больше не показывать этот факт<br><small class="muted">не придёт ни новым, ни в повторении; вернуть можно здесь же</small></span></label>
+      <div class="sheet-actions row">
+        <button class="btn primary" data-act="fb-save">Сохранить</button>
+        <button class="btn ghost" data-act="fb-cancel">Отмена</button>
+      </div>
+      <div class="sheet-actions"><button class="btn bad" data-act="fb-remove" id="fb-remove" hidden>Убрать замечание и вернуть факт</button></div>
+    </form>
+  </dialog>
+
   <noscript><p class="noscript">Для работы приложения нужен JavaScript.</p></noscript>
   <script type="module" src="app.js"></script>
 </body>
